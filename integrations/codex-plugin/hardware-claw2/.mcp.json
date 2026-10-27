@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hardware_claw": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/server/launch.py"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

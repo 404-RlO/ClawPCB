@@ -1,0 +1,34 @@
+.local/
+__pycache__/
+*.pyc
+.env
+.env.*
+configs/*.local.json
+configs/**/*.local.json
+*.vsix
+.venv/
+workspace/
+
+# Credentials and private keys
+*.dpapi
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Dependency caches and generated packages
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+/build/
+/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

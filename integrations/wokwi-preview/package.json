@@ -1,0 +1,22 @@
+{
+  "name": "wokwi-preview",
+  "publisher": "hardware-claw2",
+  "displayName": "Hardware-CLAW 2 Wokwi Preview",
+  "description": "Open verified Hardware-CLAW firmware in the official Wokwi simulator.",
+  "version": "0.2.0",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onUri",
+    "onCommand:hardwareClaw2.previewRequest"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {"commands": [{"command": "hardwareClaw2.previewRequest", "title": "Hardware-CLAW 2: 启动已验证的 Wokwi 请求"}], "menus": {"commandPalette": [{"command": "hardwareClaw2.previewRequest", "when": "false"}]}},
+  "license": "UNLICENSED"
+}

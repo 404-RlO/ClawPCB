@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hardware-CLAW"
+  short_description: "从需求、硬件和接线确认到固件编译与Wokwi"
+  default_prompt: "使用Hardware-CLAW帮我选择器件，确认引脚连接后生成、编译固件并打开Wokwi。"
+policy:
+  allow_implicit_invocation: true
