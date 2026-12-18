@@ -1,0 +1,16 @@
+{
+  "board_sha256": "",
+  "netlist_checked": false,
+  "cam_checked": false,
+  "mechanics_checked": false,
+  "warnings_reviewed": false,
+  "points": {
+    "placement": null,
+    "routing": null,
+    "power": null,
+    "signal": null,
+    "manufacturing": null,
+    "silk": null
+  },
+  "evidence": []
+}

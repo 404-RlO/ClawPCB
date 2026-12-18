@@ -1,0 +1,22 @@
+{
+  "format": "claw5.crystal-fence/v1",
+  "units": "mm",
+  "source": "Trial settings for B10, inspired by the reference board. Not vendor limits.",
+  "lane_width": 0.8,
+  "lane_rank": 3,
+  "reserve_rails": true,
+  "clearance": 0.2032,
+  "via_diameter": 0.635,
+  "drill": 0.381,
+  "guard_width": 0.2286,
+  "min_pitch": 1.2,
+  "target_pitch": 2.2,
+  "limits": {
+    "min_main_coverage": 0.95,
+    "min_guard_width_mm": 0.222,
+    "via_offset_mm": 0.205,
+    "max_pitch_mm": 3.0,
+    "max_end_gap_mm": 1.6,
+    "max_return_mm": 3.0
+  }
+}

@@ -3,7 +3,7 @@
   "publisher": "hardware-claw2",
   "displayName": "Hardware-CLAW 2 Wokwi Preview",
   "description": "Open verified Hardware-CLAW firmware in the official Wokwi simulator.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": {
     "vscode": "^1.80.0"
   },

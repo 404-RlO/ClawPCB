@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B10 · U17 联合扇出实验</title>
+<style>
+*{box-sizing:border-box}body{background:#091522;color:#e5f0ff;font:16px/1.7 "Microsoft YaHei",sans-serif;max-width:1540px;margin:auto;padding:3vw}b,strong,a{color:#64ead0}small,p{color:#b8cde0}em{font-style:normal;color:#ffdb88}h1{font-size:32px;margin:.4em 0}h2{font-size:22px;margin-top:34px}select,button{background:#162944;color:#e5f0ff;border:1px solid #476079;border-radius:7px;padding:5px 10px;font:inherit}button{cursor:pointer}#panels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{background:#16273b;border-radius:10px;padding:14px}svg{display:block;background:#0e1d2c;width:100%;margin:10px 0}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.sc{overflow:auto}table{border-collapse:collapse;width:100%;background:#132437;white-space:nowrap}td,th{padding:8px 12px;text-align:right;border-bottom:1px solid #294059;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}td:nth-child(4),th:nth-child(4){background:#143844;color:#92f3dd}a{margin-right:16px}@media(max-width:760px){#panels{grid-template-columns:1fr}h1{font-size:26px}td,th{font-size:14px}}
+</style>
+<small>CLAW5　/　蓝桥杯国赛 B10　/　固定 125 个器件的位置、方向和板层</small>
+<h1>四根 LCD 控制线从 U17 同侧出线</h1>
+<p><b>推荐 F245L 短斜角版。</b> LCD_CS 不再经过右侧两次额外换层。五根控制线中 3 段超过 4 mm 的连续斜线全部消除。直移版 S245L 可以再减少 8 个转弯，但会留下 4 段长斜线。</p>
+<div class="bar"><select id="pick"><option value="F">F245L 短斜角</option><option value="S">S245L 直接侧移</option></select>
+<select id="zoom"><option value="0">五线全貌</option><option value="1">U17 引脚区</option><option value="2">集体侧移区</option><option value="3">整板</option></select>
+<select id="net"><option value="">显示五根控制线</option><option>LCD_CS</option><option>LCD_RST</option><option>LCD_CD</option><option>LCD_BLK</option><option>CS</option><option value="SPI">三根共享 SPI</option><option value="CAM">八根摄像头数据线</option><option value="ALL">本次调整的七个网络</option><option>C_PWDN</option><option>C_VSYNC</option><option>VDD</option></select>
+<select id="layer"><option value="0">双层</option><option value="1">顶层</option><option value="2">底层</option></select>
+<label><input type="checkbox" id="context">周围线路</label><button id="reset">重置</button></div>
+<small><span style="color:#ff8577">● 顶层</span>　<span style="color:#60bcff">● 底层</span>　<span style="color:#ffd887">○ 过孔</span>　同尺度显示，悬停查看网名。选择单条网络后，图下仍保留 LCD_CS 的对照数据。</small>
+<div id="panels"></div>
+<h2>01　控制线与模块内部</h2><div class="sc" id="local"></div>
+<p>原版控制线经过两处分散换层。两种新方案将 LCD_CS 的主控端过孔移到 U17 上方，使它和 LCD_CD、LCD_RST、LCD_BLK 在底层并行穿过窄通道。U13 的 CS 在主干汇入，接口端五线共同并行距离不变。直移版沿斜线一次完成侧移，短斜角版改用一段水平线和两侧 45° 转角。</p>
+<h2>02　整板代价</h2><div class="sc" id="whole"></div>
+<p>五线包括四根 LCD 控制线和 U13 的 CS。八线另含 MISO、MOSI、SCK。平行占比统计同层不同网、中心距不超过 1 mm、并行投影至少 2 mm 的线长占比。转角按中心线统计，过孔两侧独立计算。连续斜线合并同一网络、同层、共线相接的 45° 线段后以 3 mm 为界。五线与八线组外的异层投影交点按网对和坐标去重，含端点，平行投影按线宽判断后逐对累加。这里按每块自动板的实际布线统计。人工组只对比几何，不重做本轮原生验收。</p>
+<h2>03　七个改动网络的线长（mm）</h2><div class="sc" id="nets"></div>
+<p>LCD_CS 缩短的同时，LCD_RST、LCD_BLK、LCD_CD 分别增加约 1.47、1.42、1.27 mm。C_VSYNC 和 C_PWDN 的底层横段移到主控端过孔上方。VDD 的局部分支改为顶层 9 mil 直连并移除两个过孔，其余分支不动。USB 配长组、摄像头的 D_DATA0–7、SPI、U13 的 CS 与其余非目标网络均按图元核对。重铺后铜面可能改变。长度不计过孔垂直距离，投影指标只反映可读性。</p>
+<h2>04　验收边界</h2>
+<p>在 T245L 上枚举 803 组几何参数，658 组通过预筛，仅对两组入选方案进行原生验收。原生重铺两面铜、保存、关闭重开后，两个方案 DRC 和完整飞线均为 0，CAM 检查 108 个网络，无缺失、开路或短路，地网为一个连通分量。原版核对历史凭据，人工参考与原版核验 125 个器件位姿和引脚网络。<em>两版均保留原有丝印与钻孔、阻焊开窗冲突，4 处钻孔重叠。仍有 106 项格式警告。未验证信号完整性、时序、负载、回流、3D 或实物，不能直接放行生产。</em></p>
+<p><a href="compare.png">对照图</a><a href="F245L-layers.png">双层铜图</a><a href="metrics.json">指标</a><a href="selection.json">候选</a><a href="F245L-summary.json">短斜角版核验</a><a href="S245L-summary.json">直移版核验</a><a href="B10-F245L.zip">推荐工程</a></p>
+<script>
+const {b,m}=@@,names={T:'T245L · 上轮',F:'F245L · 短斜角',S:'S245L · 直接侧移',H:'人工参考'},keys=['T','S','F','H'];
+const $=id=>document.getElementById(id),fmt=(v,n=0)=>typeof v==='number'?v.toFixed(n):'—';
+function tab(id,rows){$(id).innerHTML='<table><tr><th>指标</th>'+keys.map(k=>'<th>'+names[k]+'</th>').join('')+'</tr>'+rows.map(([n,f,d])=>'<tr><td>'+n+'</td>'+keys.map(k=>'<td>'+fmt(f(m[k]),d)+'</td>').join('')+'</tr>').join('')+'</table>'}
+tab('local',[['LCD_CS 长度 mm',a=>a.per_net.LCD_CS.length,2],['LCD_CS 过孔',a=>a.per_net.LCD_CS.vias],['五线平行占比 %',a=>a.control.parallel_pct,2],['五线共同行程 mm',a=>a.control.span5,2],['五线总长 mm',a=>a.control.length,2],['五线转弯',a=>a.control.turns],['五线过孔',a=>a.control.vias],['五线连续长斜线',a=>a.ctrl_long],['五线跨层交叉',a=>a.control.crossings],['八线平行占比 %',a=>a.module.parallel_pct,2],['八线跨层交叉',a=>a.module.crossings],['摄像头数据线平行占比 %',a=>a.camera.parallel_pct,2]]);
+tab('whole',[['横竖占比 %',a=>a.hv,3],['整板线长 mm',a=>a.counts.total_mm,2],['转弯',a=>a.counts.bends],['转弯间短线段',a=>a.counts.short_between_bends],['阶梯',a=>a.stairs],['过孔',a=>a.counts.vias],['连续长斜线',a=>a.long],['五线与组外投影交点',a=>a.external?.[0]],['五线与组外投影重叠 mm',a=>a.external?.[1],3]]);
+tab('nets',['LCD_CS','LCD_RST','LCD_BLK','LCD_CD','C_VSYNC','C_PWDN','VDD'].map(n=>[n,a=>a.per_net[n].length,3]));
+function panel(k){
+ const {tracks,vias,pads}=b[k],mode=$('net').value,z=+$('zoom').value,layer=+$('layer').value;
+ const focus=n=>mode==='CAM'?/^D_DATA[0-7]$/.test(n):mode==='SPI'?['MOSI','MISO','SCK'].includes(n):mode==='ALL'?['C_PWDN','C_VSYNC','VDD','LCD_RST','LCD_BLK','LCD_CD','LCD_CS'].includes(n):mode?n===mode:z===3||['LCD_CS','LCD_RST','LCD_BLK','LCD_CD','CS'].includes(n);
+ const frame=['30 1 33 36','43.5 25 18.5 13','43 18 19 11','0 0 100 60'][z];
+ let content='<svg viewBox="'+frame+'"><g transform="translate(0 60) scale(1 -1)" stroke-linecap="round">';
+ for(const [ref,n,x,y,w,h,t] of pads)if((layer!==2||t)&&(focus(n)||$('context').checked))content+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx=".08" fill="'+(focus(n)?'#efd593':'#34485d')+'"><title>'+ref+' '+n+'</title></rect>';
+ for(let high of [false,true])for(let l of [2,1])for(const [n,r,x,y,u,v,w,a]of tracks){
+ if(l!==r||(layer&&layer!==r)||focus(n)!==high||(!high&&!$('context').checked))continue;
+ let d='M'+x+' '+y+'L'+u+' '+v;
+ if(a){let radius=Math.hypot(u-x,v-y)/(2*Math.sin(Math.abs(a)*Math.PI/360));d='M'+x+' '+y+'A'+radius+' '+radius+' 0 0 '+(a>0?1:0)+' '+u+' '+v}
+ content+='<path d="'+d+'" stroke="'+(high?(l===1?'#ff8077':'#60bcff'):'#40576e')+'" stroke-width="'+w*.0254+'" fill="none"><title>'+n+'</title></path>'}
+ for(let [n,x,y,w,h] of vias)if(focus(n)||$('context').checked)content+='<circle cx="'+x+'" cy="'+y+'" r="'+(w+h)*.00635+'" stroke="'+(focus(n)?'#ffda88':'#547089')+'" stroke-width="'+(w-h)*.0127+'" fill="#0e1d2c"><title>'+n+'</title></circle>';
+ return '<article><b>'+names[k]+'</b>'+content+'</g></svg><small>LCD_CS　'+fmt(m[k].per_net.LCD_CS.length,2)+' mm　'+m[k].per_net.LCD_CS.vias+' 孔</small></article>'}
+function render(){$('panels').innerHTML=['T',$('pick').value,'H'].map(panel).join('')}
+for(const id of ['pick','zoom','net','layer','context'])$(id).onchange=render;
+$('net').onchange=()=>{if(['SPI','CAM','ALL','VDD','C_PWDN','C_VSYNC'].includes($('net').value))$('zoom').value='3';render()};
+$('reset').onclick=()=>{$('pick').value='F';$('zoom').value='0';$('layer').value='0';$('net').value='';$('context').checked=false;render()};render()
+</script></html>

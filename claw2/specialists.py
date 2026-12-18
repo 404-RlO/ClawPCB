@@ -15,13 +15,17 @@ from .catalog import catalog, custom_devices, device, import_device
 from .design import DesignStore
 from .model import ThinkingDeepSeek
 from .processes import redact
+from .validation import selection_preflight, reference_preflight
+from .research import ResearchSession, INSTRUCTIONS as RESEARCH_INSTRUCTIONS
 
 
 HARDWARE_SYSTEM = """你是Hardware-CLAW的硬件方案Agent，用中文与用户多轮沟通。
 当前只讨论需求、板型、器件和接线，绝不能生成固件代码、调用编译或替用户确认。
 先理解目标、预算/已有器件、精度/接口/电源要求；需求含糊时提出简短问题，并提供可选方案。
 用户已指定明确板型/器件时可直接提出待确认清单。先用search_catalog/get_device核对真实器件和引脚。
-可从ESP32、S2、S3、C3、C6板中选择本机ESP-IDF适配板；其他库内板可讨论但尚无本机编译适配器，必须说明。
+选型时用preflight_validation分开核对firmware、analog、physical能力；已登记参考电路可按reference_id查询。
+eligible_to_attempt只表示具备尝试条件，不代表运行/验证通过。代理、通用和理想模型须说明假设；缺模型可走参考电路核查加实测路径，不得声称自动SPICE或整板已通过。
+目录内ESP32系列、AVR Arduino/ATtiny、STM32、Pico系列均有PlatformIO构建配置。先查目录精确板型和引脚，配置可用不代表已通过编译或仿真验收。
 propose_hardware只保存待确认方案，parts每项包含id、type、attrs。例如id=led,type=wokwi-led,attrs={color:green}。
 只有用户点击确认硬件后，才能propose_wiring。mcu是开发板固定实例id，端点为mcu:4、led:A等精确引脚。
 每条接线给from、to、purpose；LED必须串限流电阻，输入电平须考虑上拉与3.3V/5V兼容、引脚限制。
@@ -69,7 +73,7 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
                 result = function(*args)
                 emit("design_state", project=project, design=store.load(), custom_devices=custom_devices(project))
                 if isinstance(result, dict) and "messages" in result:
-                    result = {k: result[k] for k in ("phase", "revision", "hardware", "hardware_confirmed", "wiring", "wiring_confirmed")}
+                    result = {k: result[k] for k in ("phase", "revision", "hardware", "hardware_confirmed", "wiring", "wiring_confirmed", "validation_preflight") if k in result}
                 return json.dumps(result, ensure_ascii=False)
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 error = redact(str(exc))[:600]
@@ -83,7 +87,7 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
         entries = catalog()["items"] + custom_devices(project)
         needle = query.lower()
         result = [i for i in entries if (needle in (i["id"] + i["name"] + i["category"]).lower() if needle else i["kind"] == "board")]
-        return json.dumps([{k: i.get(k) for k in ("id", "name", "kind", "target", "build_backend", "simulator", "status", "pins", "attributes", "docs")} for i in result[:30]], ensure_ascii=False)
+        return json.dumps([{k: i.get(k) for k in ("id", "name", "kind", "target", "build_backend", "build", "simulator", "status", "pins", "attributes", "docs")} for i in result[:30]], ensure_ascii=False)
 
     @tool
     def get_device(part_id: str) -> str:
@@ -91,9 +95,31 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
         return safe(device, project, part_id)
 
     @tool
+    def preflight_validation(part_ids: list[str], domain: str = "firmware", reference_id: str = "") -> str:
+        """只读检查模型资料与参考候选。domain为firmware/analog/physical；查询reference时part_ids传空列表。不会确认、仿真或写工程。"""
+        def assess():
+            if reference_id:
+                if part_ids:
+                    raise ValueError("Choose component selection or a reference, not both")
+                return reference_preflight(reference_id, root=ROOT)
+            return selection_preflight(part_ids, domain=domain, root=ROOT)
+        return safe(assess)
+
+    @tool
     def propose_hardware(board_id: str, parts: list[dict], explanation: str) -> str:
         """提出待用户确认的硬件清单；不会确认。parts元素为{id,type,attrs}。"""
-        return safe(store.propose_hardware, board_id, parts, explanation)
+        def propose_with_preflight():
+            try:
+                assessment = selection_preflight([board_id] + [part["type"] for part in parts], root=ROOT)
+            except (OSError, ValueError):
+                # An unavailable new registry cannot approve simulation or replace
+                # the existing catalog/confirmation checks for firmware proposals.
+                assessment = {"domain": "firmware", "coverage_status": "unavailable",
+                              "eligible_to_attempt": False, "behavior_verified": False,
+                              "issues": ["验证能力档案不可用；模型执行和整板状态保持未验证"]}
+            result = store.propose_hardware(board_id, parts, explanation)
+            return {**result, "validation_preflight": assessment}
+        return safe(propose_with_preflight)
 
     @tool
     def propose_wiring(connections: list[dict], explanation: str) -> str:
@@ -106,6 +132,8 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
         return safe(import_device, project, chip_id, definition)
 
     own = model is None
+    research = ResearchSession(emit, project, enabled=configuration()['deepseek'].get('web_search_enabled', True),
+                               key_loader=lambda: key or load_deepseek_api_key())
     current_call = None
     try:
         emit("started", project=project, task_type=report["task_type"])
@@ -115,8 +143,10 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
             settings = configuration()["deepseek"]
             model = ThinkingDeepSeek(model=settings["model"], api_key=key, api_base=settings["base_url"], max_retries=0,
                 timeout=120, stream_usage=True, reasoning_effort="high", extra_body={"thinking": {"type": "enabled"}}, output_version="v0")
-        selected = [search_catalog, get_device, save_device_json] if specialist == "device" else [search_catalog, get_device, propose_hardware, propose_wiring]
-        agent = create_agent(model=model, tools=selected, system_prompt=DEVICE_SYSTEM if specialist == "device" else HARDWARE_SYSTEM,
+        selected = [search_catalog, get_device, save_device_json] if specialist == "device" else [search_catalog, get_device, preflight_validation, propose_hardware, propose_wiring]
+        selected += research.tools()
+        research_prompt = RESEARCH_INSTRUCTIONS if research.enabled else '\n本轮联网工具已关闭，不得声称联网查询。'
+        agent = create_agent(model=model, tools=selected, system_prompt=(DEVICE_SYSTEM if specialist == "device" else HARDWARE_SYSTEM) + research_prompt,
                              middleware=[ModelCallLimitMiddleware(run_limit=8, exit_behavior="error")])
         state = store.load()
         context = {"phase": state["phase"], "hardware_confirmed": state["hardware_confirmed"],
@@ -180,6 +210,7 @@ async def discuss(project, message, *, specialist="hardware", sink=None, model=N
         if current_call is not None:
             report["usage_complete"] = False
         report["seconds"] = round(time.perf_counter() - started, 3)
+        report['research'] = research.snapshot()
         line = json.dumps(report, ensure_ascii=False, indent=2)
         if key:
             line = line.replace(key, "[REDACTED]")

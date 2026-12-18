@@ -13,6 +13,7 @@ from claw2.catalog import import_device, validate_chip, device
 from claw2.projects import ProjectFiles, create_project
 from claw2.specialists import discuss
 from claw2.firmware import Firmware
+from claw2.platformio import profile, project_configuration, LIBRARIES
 from support import project_context, BOARD
 
 
@@ -183,7 +184,9 @@ class SpecialistTests(unittest.IsolatedAsyncioTestCase):
             project = root / "workspace/test"
             (project / "build").mkdir(parents=True)
             (project / "build/old.bin").write_bytes(b"preserve")
-            (project / "hardware.json").write_text('{"target":"esp32c3"}')
+            (project / "hardware.json").write_text('{"board":"board-esp32-c3-devkitm-1","target":"esp32c3"}')
+            (project / "platformio.ini").write_text(project_configuration(profile("board-esp32-c3-devkitm-1")), "utf-8")
+            (project / "claw-libraries.ini").write_text(LIBRARIES, "utf-8")
             (project / "sdkconfig").write_text('CONFIG_IDF_TARGET="esp32s3"\n')
             firmware = Firmware(ProjectFiles(project, root / "run"), lambda *a, **k: None)
             with patch("claw2.firmware.ROOT", root), patch.object(firmware, "prepare_environment", new_callable=AsyncMock, return_value={}), patch(
@@ -191,8 +194,8 @@ class SpecialistTests(unittest.IsolatedAsyncioTestCase):
             ) as process:
                 await firmware.build()
             args = process.await_args.args[0]
-            self.assertIn("CMAKE_JOB_POOLS=claw_compile=4;claw_link=1", args)
-            self.assertIn("CMAKE_JOB_POOL_COMPILE=claw_compile", args)
+            self.assertEqual(args[1:4], ["-m", "platformio", "run"])
+            self.assertEqual(args[-4:], ["--environment", "claw", "--jobs", "4"])
             self.assertEqual(firmware.target, "esp32c3")
             saved = list((root / ".local/build-archives/test").glob("*/build/old.bin"))
             self.assertEqual(len(saved), 1)

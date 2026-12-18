@@ -1,0 +1,15 @@
+{
+  "format": "claw5.placement/v1",
+  "units": "mm",
+  "size": [24, 16],
+  "gap": 0.25, "edge": 0.5, "step": 0.25, "angles": [0, 90, 180, 270],
+  "fixed": {"J1": [2, 8, 0]},
+  "keepouts": [[10, 10, 13, 16]],
+  "weights": {"DATA": 3},
+  "parts": {
+    "J1": {"kind":"connector","footprint":"port","box":[-1.5,-2,1.5,2],"pads":[["DATA",1,1],["GND",1,-1]]},
+    "U1": {"kind":"ic","footprint":"chip","box":[-2,-2,2,2],"pads":[["DATA",-1.5,1],["LED",1.5,-1],["GND",1.5,1]]},
+    "LED1": {"kind":"led","footprint":"indicator","box":[-1,-0.6,1,0.6],"pads":[["A",-0.7,0],["GND",0.7,0]]},
+    "R1": {"kind":"resistor","footprint":"0603","box":[-1,-0.6,1,0.6],"pads":[["LED",-0.7,0],["A",0.7,0]]}
+  }
+}

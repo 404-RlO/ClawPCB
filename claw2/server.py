@@ -10,7 +10,10 @@ from .catalog import catalog, custom_devices, import_device
 from .design import DesignStore
 from .specialists import discuss
 from .firmware import Firmware
+from .probe import snapshot
 from .projects import ProjectFiles
+from .followup import Followup
+from .pcb import PCBService
 from scripts.environment import ROOT
 
 
@@ -25,6 +28,13 @@ async def serve():
     def design_event(project, request_id=None):
         send({"event": "design_state", "id": request_id, "project": project,
               "design": DesignStore(project).load(), "custom_devices": custom_devices(project)})
+        followup_event(project, request_id)
+    def followup_event(project, request_id=None, operation=None):
+        try:
+            send({"event": "followup_state", "id": request_id, "operation": operation, **Followup(project).overview()})
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            send({"event": "followup_error", "id": request_id, "project": project,
+                  "error": redact(str(exc))[:600]})
     try:
         while line := await asyncio.to_thread(sys.stdin.readline):
             command = {}
@@ -48,6 +58,24 @@ async def serve():
                     send({"event": "projects", "id": request_id, "projects": list_projects()})
                 elif action == "design":
                     design_event(command["project"], request_id)
+                elif action in {'pcb_prepare', 'pcb_artifact', 'pcb_state'}:
+                    service = PCBService(command['project'])
+                    if action == 'pcb_prepare':
+                        path = service.prepare(design_revision=command['design_revision'], product_revision=command['product_revision'],
+                                               reset=command.get('reset') is True)
+                        send({'event': 'pcb_editable_source', 'id': request_id, 'project': command['project'], 'path': str(path)})
+                    elif action == 'pcb_artifact':
+                        send({'event': 'pcb_artifact', 'id': request_id, **service.artifact(command['run_id'], command['key'], command.get('purpose', 'open'))})
+                    else:
+                        send({'event': 'pcb_state', 'id': request_id, 'project': command['project'], 'pcb': service.view(selected_run_id=command.get('run_id'))})
+                elif action in {"followup", "save_product", "import_s3_evidence"}:
+                    service = Followup(command["project"])
+                    if action == "save_product":
+                        service.save_product(command["spec"], revision=command["revision"],
+                                             design_revision=command["design_revision"])
+                    elif action == "import_s3_evidence":
+                        service.import_existing_s3(design_revision=command["design_revision"])
+                    followup_event(command["project"], request_id, action)
                 elif action in {"confirm_hardware", "confirm_wiring", "edit_hardware", "edit_wiring", "import_device", "retry_preview"}:
                     store = DesignStore(command["project"])
                     if action == "confirm_hardware":
@@ -76,7 +104,17 @@ async def serve():
                         firmware.restore_build()
                         firmware.prepare_preview()
                     design_event(command["project"], request_id)
-                elif action in {"run", "build", "discuss", "device_agent"}:
+                elif action == "probe_snapshot":
+                    async def probe(payload=command):
+                        try:
+                            result = await snapshot(DesignStore(payload["project"]), payload["revision"])
+                        except asyncio.CancelledError:
+                            result = {"event": "error", "error": "已取消真机快照"}
+                        except Exception as exc:
+                            result = {"event": "error", "error": redact(str(exc))[:600]}
+                        send({"id": payload.get("id"), **result})
+                    running = asyncio.create_task(probe())
+                elif action in {"run", "build", "discuss", "device_agent", 'pcb_generate', 'pcb_recheck'}:
                     if action in {"run", "build"}:
                         store = DesignStore(command["project"])
                         state = store.require_ready()
@@ -86,7 +124,10 @@ async def serve():
                         send({"id": identifier, **value})
                     async def execute(payload=command, callback=emit):
                         try:
-                            if payload["command"] in {"discuss", "device_agent"}:
+                            if payload['command'] in {'pcb_generate', 'pcb_recheck'}:
+                                await PCBService(payload['project']).run(design_revision=payload['design_revision'], product_revision=payload['product_revision'],
+                                    kind='recheck' if payload['command'] == 'pcb_recheck' else 'generate', source_run_id=payload.get('run_id'), sink=callback)
+                            elif payload["command"] in {"discuss", "device_agent"}:
                                 await discuss(payload["project"], payload["message"],
                                               specialist="device" if payload["command"] == "device_agent" else "hardware", sink=callback)
                             elif payload["command"] == "build":

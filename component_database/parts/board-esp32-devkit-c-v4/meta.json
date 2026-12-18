@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "id": "board-esp32-devkit-c-v4",
+  "name": "ESP32 DevKitC V4",
+  "kind": "board",
+  "category": "Microcontrollers",
+  "aliases": [],
+  "identity": {
+    "form_factor": "development_board",
+    "manufacturer": null,
+    "mpn": null,
+    "notes": "目录模型类型；未等同于具体裸芯片或模块料号。"
+  },
+  "status": "catalogued",
+  "source_ids": [
+    "wokwi-docs",
+    "wokwi-boards"
+  ],
+  "references": [
+    "https://docs.wokwi.com/guides/esp32",
+    "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-devkit-c-v4/board.json"
+  ],
+  "provenance": {
+    "origin": "existing_catalog_snapshot",
+    "snapshot_path": "configs/hardware_catalog.json",
+    "snapshot_sha256": "65aca154ddec3f30f8d1c8e6d07b20043bfd3fcfcb2f661da8b6f9ac25f91079",
+    "snapshot_checked_on": "2026-10-27",
+    "imported_on": "2026-10-30",
+    "upstream_revision": null,
+    "note": "原快照没有固定上游提交；sources.json的当前版本不能追认成这些字段的来源版本。"
+  },
+  "license": {
+    "spdx": null,
+    "status": "needs_review",
+    "note": "仅导入项目现有公开元数据；未复制上游模型二进制，未推定资产许可证。"
+  },
+  "electrical": {
+    "supply_voltage": null,
+    "logic_voltage": null,
+    "interfaces": [],
+    "notes": "未提取或复核电压、上拉、驱动能力及协议约束。"
+  },
+  "definition": {
+    "id": "board-esp32-devkit-c-v4",
+    "name": "ESP32 DevKitC V4",
+    "kind": "board",
+    "category": "Microcontrollers",
+    "pins": [
+      "3V3",
+      "EN",
+      "VP",
+      "VN",
+      "34",
+      "35",
+      "32",
+      "33",
+      "25",
+      "26",
+      "27",
+      "14",
+      "12",
+      "GND.1",
+      "13",
+      "D2",
+      "D3",
+      "CMD",
+      "5V",
+      "GND.2",
+      "23",
+      "22",
+      "TX",
+      "RX",
+      "21",
+      "GND.3",
+      "19",
+      "18",
+      "5",
+      "17",
+      "16",
+      "4",
+      "0",
+      "2",
+      "15",
+      "D1",
+      "D0",
+      "CLK"
+    ],
+    "pin_map": {
+      "3V3": "power(3.3)",
+      "EN": "CHIP_PU",
+      "VP": "GPIO36",
+      "VN": "GPIO39",
+      "34": "GPIO34",
+      "35": "GPIO35",
+      "32": "GPIO32",
+      "33": "GPIO33",
+      "25": "GPIO25",
+      "26": "GPIO26",
+      "27": "GPIO27",
+      "14": "GPIO14",
+      "12": "GPIO12",
+      "GND.1": "GND",
+      "13": "GPIO13",
+      "D2": "GPIO9",
+      "D3": "GPIO10",
+      "CMD": "GPIO11",
+      "5V": "power(5)",
+      "GND.2": "GND",
+      "23": "GPIO23",
+      "22": "GPIO22",
+      "TX": "GPIO1",
+      "RX": "GPIO3",
+      "21": "GPIO21",
+      "GND.3": "GND",
+      "19": "GPIO19",
+      "18": "GPIO18",
+      "5": "GPIO5",
+      "17": "GPIO17",
+      "16": "GPIO16",
+      "4": "GPIO4",
+      "0": "GPIO0",
+      "2": "GPIO2",
+      "15": "GPIO15",
+      "D1": "GPIO8",
+      "D0": "GPIO7",
+      "CLK": "GPIO6"
+    },
+    "target": "esp32",
+    "build_backend": "platformio",
+    "source": "official_wokwi",
+    "simulator": "builtin",
+    "status": "adapter_available",
+    "docs": "https://docs.wokwi.com/guides/esp32",
+    "pin_source": "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-devkit-c-v4/board.json",
+    "build": {
+      "platform": "platformio/espressif32@8.0.0",
+      "board": "esp32dev",
+      "framework": "espidf",
+      "target": "esp32",
+      "extension": "bin",
+      "options": {}
+    }
+  },
+  "assets": {
+    "kind": "wokwi_builtin",
+    "wokwi_type": "board-esp32-devkit-c-v4",
+    "files": []
+  },
+  "verification": {
+    "pin_definition": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32",
+        "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-devkit-c-v4/board.json"
+      ]
+    },
+    "electrical": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "model": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32"
+      ]
+    },
+    "build": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "simulation": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "physical": {
+      "state": "not_checked",
+      "evidence": []
+    }
+  },
+  "notes": []
+}

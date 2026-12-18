@@ -1,6 +1,7 @@
+import packs
 import os,json,sys,hashlib,subprocess,shutil,collections,re,zipfile
 from pathlib import Path
-root=Path(__file__).resolve().parents[2];base=root.parent/'claw5';B=root/'runs'/os.environ['CLAW6_BATCH'];bench=root/'benchmarks/fullpcb-v1';k=base/'.local/kicad/bin'
+root=Path(__file__).resolve().parents[2];base=root.parent/'claw5';B=root/'runs'/os.environ['CLAW6_BATCH'];k=base/'.local/kicad/bin'
 os.environ.update(CLAW5_HOME=str(base),KICAD_CLI=str(k/'kicad-cli.exe'),KICAD_PYTHON=str(k/'python.exe'),PYTHONDONTWRITEBYTECODE='1')
 def read(f):return json.loads(f.read_text(encoding='utf-8-sig'))
 def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
@@ -9,6 +10,9 @@ def write(f,v):
 assert __debug__ and re.fullmatch('[a-z][a-z0-9_-]{1,38}',os.environ['CLAW6_BATCH']) and read(B/'batch.json')['version']=='fullopt2'
 def grade(i,r):
  assert i in [s['id'] for s in read(B/'batch.json')['cases']] and re.fullmatch('R(?:0|[1-9][0-9]*)',r)
+ entry=next(s for s in read(B/'batch.json')['cases'] if s['id']==i)
+ bench=packs.directory(entry)
+ packs.packet(entry)
  from layout import checkcase
  checkcase(B/i)
  case=B/i;t=read(case/'input/task.json');d=case/r
@@ -21,7 +25,7 @@ def grade(i,r):
   with (w/log).open('wb') as h:
    subprocess.run(cmd,cwd=w,stdout=h,stderr=subprocess.STDOUT,check=True,timeout=650)
  if not (w/'pre/result.json').exists():run([sys.executable,'-B',bench/'tools/bench.py','check',i,candidate,w/'pre'],'pre.log')
- pre=read(w/'pre/result.json');assert pre['candidate']==sha(candidate)
+ pre=read(w/'pre/result.json');assert pre['candidate']==sha(candidate) and pre['input']==entry['sha']
  dest=w/'grade/candidate';dest.mkdir(parents=True,exist_ok=True)
  src=w/'pre/review'/t['pcb'];assert sha(src)==pre['checked_board']
  for x in src.parent.iterdir():

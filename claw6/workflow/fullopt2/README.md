@@ -1,10 +1,12 @@
+> 新开发训练统一从 [完整入口](../../FULLPCB.md) 调用 vision/prepare.py，包含原理图核验、候选布局、整板布线、独立终审和批后紧凑经验。下文历史的固定提示与 init.py 直接调用已由该入口替代。已有布局复盘仅用于冷启动。
+
 # Claw6 fullopt2 · 先选布局再布线
 
-本版本是下一次经授权的完整 PCB 开发题入口，当前暂停实验。既有 AGENTS.md、workflow/README.md 受 iterate-v2 哈希锁保护，旧版复现仍按原入口。fullopt1 仍是历史重跑，不能直接用它初始化新批。
+本版本是下一次经授权的完整 PCB 开发题入口，只按已授权的范围开批。既有 AGENTS.md、workflow/README.md 受 iterate-v2 哈希锁保护，旧版复现仍按原入口。fullopt1 仍是历史重跑，不能直接用它初始化新批。
 
 ## 为什么先比较
 
-[自动复盘](../../runs/_learning/layout-v1/lessons.md) 根据两批冻结回执按六个源板去重。首次接入由 learn.py absorb 完成，audit 只重算核对。程序从度量中识别触发条件，提示内容使用固定的通用检查规则。它不会训练模型权重，也不会把复测计成额外独立样本。原 fullmain 计数和去重索引保持不变。仅在总控侧保留 [触发记录](../../runs/_learning/layout-v1/observations.json)，新题 experience.md 只含原先策略提示与最多三条适用的布局检查。无题号、旧几何、参考评价或日志。频次是需要关注的信号，未证明策略因果效果。
+自动复盘（本地 `runs/_learning/layout-v1/lessons.md`） 根据两批冻结回执按六个源板去重。首次接入由 learn.py absorb 完成，audit 只重算核对。程序从度量中识别触发条件，提示内容使用固定的通用检查规则。它不会训练模型权重，也不会把复测计成额外独立样本。原 fullmain 计数和去重索引保持不变。仅在总控侧保留 触发记录（本地 `../../runs/_learning/layout-v1/observations.json`），新题 experience.md 只含原先策略提示与最多三条适用的布局检查。无题号、旧几何、参考评价或日志。频次是需要关注的信号，未证明策略因果效果。
 
 ## 执行顺序
 

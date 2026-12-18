@@ -1,21 +1,21 @@
 {
   "name": "hardware-claw2",
-  "version": "0.1.3",
-  "description": "Local embedded workflow: choose hardware, confirm wiring, generate firmware, build with ESP-IDF and launch official Wokwi.",
+  "version": "0.1.4",
+  "description": "Local embedded workflow: choose hardware, confirm wiring, generate firmware, build with PlatformIO and launch official Wokwi.",
   "author": {
     "name": "Hardware-CLAW"
   },
   "keywords": [
     "embedded",
     "esp32",
-    "esp-idf",
+    "platformio",
     "wokwi",
     "hardware"
   ],
   "interface": {
     "displayName": "Hardware-CLAW",
     "shortDescription": "选硬件、确认接线、编译与仿真",
-    "longDescription": "在本地Codex聊天中协商器件和引脚，通过用户确认后生成固件、执行ESP-IDF增量构建，并交给VS Code官方Wokwi插件。需要本机project_claw2及工具链。",
+    "longDescription": "在本地Codex聊天中协商器件和引脚，通过用户确认后生成固件、执行PlatformIO多板型增量构建，并交给VS Code官方Wokwi插件。需要本机project_claw2及工具链。",
     "developerName": "Hardware-CLAW",
     "category": "Developer Tools",
     "capabilities": [

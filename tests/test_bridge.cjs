@@ -63,6 +63,33 @@ async function runChecks(root) {
   status=JSON.parse(await fs.readFile(path.join(preview,'status.json'),'utf8'));
   assert.equal(status.status,'command_dispatched');assert.equal(calls.length,2);
   calls.length=0;
+  // New requests must verify both generic PlatformIO artifacts and their Wokwi paths.
+  await fs.mkdir(path.join(project,'.pio/build/claw'),{recursive:true});
+  const modernHashes={'diagram.json':hashes['diagram.json']};
+  const elf='.pio/build/claw/firmware.elf';
+  await fs.writeFile(path.join(project,elf),'elf');
+  modernHashes[elf]=crypto.createHash('sha256').update('elf').digest('hex');
+  for(const extension of ['hex','bin','uf2','merged.bin']) {
+    const firmware='.pio/build/claw/firmware.'+extension;
+    const config='[wokwi]\nversion=1\nfirmware="'+firmware+'"\nelf="'+elf+'"\n';
+    await fs.writeFile(path.join(project,firmware),'binary');
+    await fs.writeFile(path.join(project,'wokwi.toml'),config);
+    const checked={...modernHashes,[firmware]:crypto.createHash('sha256').update('binary').digest('hex'),
+      'wokwi.toml':crypto.createHash('sha256').update(config).digest('hex')};
+    const modern={version:2,project_dir:project,hashes:checked,outputs:{firmware,elf}};
+    await fs.writeFile(request,JSON.stringify(modern));
+    await handler.handleUri(uri);
+    status=JSON.parse(await fs.readFile(path.join(preview,'status.json'),'utf8'));
+    assert.equal(status.status,'command_dispatched');
+    calls.length=0;
+    delete checked[firmware];
+    await fs.writeFile(request,JSON.stringify(modern));
+    await handler.handleUri(uri);
+    status=JSON.parse(await fs.readFile(path.join(preview,'status.json'),'utf8'));
+    assert.equal(status.status,'failed');assert.equal(calls.length,0);
+  }
+  await fs.writeFile(path.join(project,'wokwi.toml'),files['wokwi.toml']);
+  await fs.writeFile(request,JSON.stringify(job));
   await fs.writeFile(path.join(project,'build/app.bin'),'tampered');
   await handler.handleUri(uri);
   status=JSON.parse(await fs.readFile(path.join(preview,'status.json'),'utf8'));
@@ -71,6 +98,6 @@ async function runChecks(root) {
   await handler.handleUri(uri);
   status=JSON.parse(await fs.readFile(path.join(preview,'status.json'),'utf8'));
   assert.equal(status.status,'blocked');assert.equal(status.error.kind,'wrong_workspace');
-  console.log('5 bridge protocol checks passed (test doubles; no real simulation).');
+  console.log('13 bridge protocol checks passed (test doubles; no real simulation).');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "components": {
+    "esp32-s3-wroom-1-n16": {
+      "name": "ESP32-S3-WROOM-1-N16",
+      "role": "mcu",
+      "models": {
+        "firmware": {
+          "kind": "proxy",
+          "engine": "wokwi",
+          "fidelity": "firmware_proxy",
+          "conditions": [
+            "以同SoC开发板模拟固件/GPIO逻辑",
+            "不模拟本模组主板供电、复位、RF或生产封装"
+          ],
+          "proxy_id": "board-esp32-s3-devkitc-1"
+        },
+        "analog": {
+          "kind": "missing",
+          "engine": "ngspice",
+          "fidelity": "unknown",
+          "conditions": [
+            "没有登记该模组的完整模拟行为模型"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "Espressif封装；不代表装配或实物验收"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board/ESP32-S3-WROOM-1.kicad_mod",
+            "sha256": "a99796419aec905e6b0a12ddf266a63d546754070c587acf10585d70a161dddc"
+          }
+        }
+      },
+      "references": [
+        "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+        "https://docs.wokwi.com/guides/esp32"
+      ]
+    },
+    "ap63203wu-7": {
+      "name": "AP63203WU-7",
+      "role": "regulator",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "missing",
+          "engine": "ngspice",
+          "fidelity": "unknown",
+          "conditions": [
+            "当前只导入符号、引脚与封装，没有可信开关行为模型",
+            "采用参考电路核查并保留负载/启动/温升待测"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/AP63203WU_7.tsx",
+            "sha256": "4dd03f33077575f91cc10723086e91d5be79d179b73887e7b5d2194b33f814cb"
+          }
+        }
+      },
+      "references": [
+        "https://www.diodes.com/part/view/AP63203",
+        "https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf"
+      ]
+    },
+    "swpa4030s4r7mt": {
+      "name": "SWPA4030S4R7MT 4.7uH",
+      "role": "inductor",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "builtin",
+          "engine": "ngspice",
+          "fidelity": "ideal_passive",
+          "conditions": [
+            "理想电感；未包含DCR、饱和及磁芯损耗"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/SWPA4030S4R7MT.tsx",
+            "sha256": "97eae25318fd0c0205c9a49e505fc575e18dc0c64ddfbec472a823458ca64276"
+          }
+        }
+      },
+      "references": [
+        "https://jlcpcb.com/partdetail/Sunlord-SWPA4030S4R7MT/C57269"
+      ]
+    },
+    "kt-0805r": {
+      "name": "KT-0805R",
+      "role": "indicator",
+      "models": {
+        "firmware": {
+          "kind": "proxy",
+          "engine": "wokwi",
+          "fidelity": "firmware_proxy",
+          "conditions": [
+            "通用LED功能代理；不证明具体型号光学/电气曲线"
+          ],
+          "proxy_id": "wokwi-led"
+        },
+        "analog": {
+          "kind": "builtin",
+          "engine": "ngspice",
+          "fidelity": "generic_semiconductor",
+          "conditions": [
+            "通用LED二极管模型，未用KT-0805R实测曲线校准"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/KT_0805R.tsx",
+            "sha256": "8054d37d2fc8df12709a6b9493904c48463d36c1ce3e2989040f5dd836f2d8ce"
+          }
+        }
+      },
+      "references": [
+        "https://jlcpcb.com/partdetail/C2295"
+      ]
+    },
+    "ts-1088-ar02016": {
+      "name": "TS-1088-AR02016",
+      "role": "switch",
+      "models": {
+        "firmware": {
+          "kind": "proxy",
+          "engine": "wokwi",
+          "fidelity": "firmware_proxy",
+          "conditions": [
+            "通用按键行为代理；不证明接点、寿命或机械性能"
+          ],
+          "proxy_id": "wokwi-pushbutton"
+        },
+        "analog": {
+          "kind": "missing",
+          "engine": "ngspice",
+          "fidelity": "unknown",
+          "conditions": [
+            "未登记按压/释放的模拟模型；局部RC实验只假设其断开"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/TS_1088_AR02016.tsx",
+            "sha256": "fbd665c08245246d12f14a5d7e5139ce563c1ca99f1888a32fd9ddf923ed314e"
+          }
+        }
+      },
+      "references": [
+        "https://jlcpcb.com/partdetail/C720477"
+      ]
+    },
+    "pz200v-11-02p": {
+      "name": "PZ200V-11-02P 2.0mm",
+      "role": "connector",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/PZ200V_11_02P.tsx",
+            "sha256": "68411b6a146edbf630c65fc6f240a8eccd53d82e66479f42c04502e1174cedf6"
+          }
+        }
+      },
+      "references": [
+        "https://jlcpcb.com/partdetail/C541856"
+      ]
+    },
+    "2510-3a": {
+      "name": "2510-3A 2.54mm",
+      "role": "connector",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "physical": {
+          "kind": "file",
+          "engine": "tscircuit",
+          "fidelity": "package_geometry",
+          "conditions": [
+            "仅为源封装资产；引脚映射与装配仍须逐设计核对"
+          ],
+          "asset": {
+            "workspace": "claw3",
+            "path": "references/module-board-v2/A_2510_3A.tsx",
+            "sha256": "e9972eab681c615a1b5479bba51c79393c74b04a52e5691260626296144dafd3"
+          }
+        }
+      },
+      "references": [
+        "https://jlcpcb.com/partdetail/C29275"
+      ]
+    },
+    "resistor-0603": {
+      "name": "0603 resistor / per-design value",
+      "role": "passive",
+      "models": {
+        "firmware": {
+          "kind": "proxy",
+          "engine": "wokwi",
+          "fidelity": "firmware_proxy",
+          "conditions": [
+            "电阻值必须绑定具体设计"
+          ],
+          "proxy_id": "wokwi-resistor"
+        },
+        "analog": {
+          "kind": "builtin",
+          "engine": "ngspice",
+          "fidelity": "ideal_passive",
+          "conditions": [
+            "理想集中参数；不包含偏压、寄生、温升或公差实测"
+          ]
+        },
+        "physical": {
+          "kind": "builtin",
+          "engine": "tscircuit",
+          "fidelity": "generic_package",
+          "conditions": [
+            "使用标准封装生成器；具体采购料号与封装须另核对"
+          ]
+        }
+      },
+      "references": [
+        "https://docs.tscircuit.com/elements/resistor"
+      ]
+    },
+    "capacitor-0603": {
+      "name": "0603 capacitor / per-design value",
+      "role": "passive",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "builtin",
+          "engine": "ngspice",
+          "fidelity": "ideal_passive",
+          "conditions": [
+            "理想集中参数；不包含偏压、寄生、温升或公差实测"
+          ]
+        },
+        "physical": {
+          "kind": "builtin",
+          "engine": "tscircuit",
+          "fidelity": "generic_package",
+          "conditions": [
+            "使用标准封装生成器；具体采购料号与封装须另核对"
+          ]
+        }
+      },
+      "references": [
+        "https://docs.tscircuit.com/elements/capacitor"
+      ]
+    },
+    "capacitor-0805": {
+      "name": "0805 capacitor / per-design value",
+      "role": "passive",
+      "models": {
+        "firmware": {
+          "kind": "not_applicable",
+          "engine": "",
+          "fidelity": "unknown",
+          "conditions": [
+            "该器件不承担此验证域；不作为通过证据"
+          ]
+        },
+        "analog": {
+          "kind": "builtin",
+          "engine": "ngspice",
+          "fidelity": "ideal_passive",
+          "conditions": [
+            "理想集中参数；不包含偏压、寄生、温升或公差实测"
+          ]
+        },
+        "physical": {
+          "kind": "builtin",
+          "engine": "tscircuit",
+          "fidelity": "generic_package",
+          "conditions": [
+            "使用标准封装生成器；具体采购料号与封装须另核对"
+          ]
+        }
+      },
+      "references": [
+        "https://docs.tscircuit.com/elements/capacitor"
+      ]
+    }
+  }
+}

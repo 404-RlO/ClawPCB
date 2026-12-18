@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claw5  ·  跨板布线对照</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f3f5f7;color:#162b3b;font:15px/1.6 "Microsoft YaHei",sans-serif} main{max-width:1520px;padding:24px 3vw 40px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.5vw,32px);letter-spacing:-.5px}h2{font-size:21px}small{letter-spacing:2px;font-weight:700;color:#096856}header,.flex,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.spread{justify-content:space-between}nav{margin:18px 0 14px}
+button,select{font:inherit;padding:6px 11px;background:white;border:1px solid #cfdae1;border-radius:7px;cursor:pointer;color:inherit;max-width:100%}button:hover,select:hover{border-color:#238375}button[aria-current=true]{color:white;border-color:#163d50;background:#163d50}
+section{padding:18px 20px;border:1px solid #dae3e7;border-radius:13px;background:#fff}#hint{color:#586b78;margin:3px 0 12px}
+nav button{flex:1;min-width:92px;font-size:16px;font-weight:700}.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
+article{background:#0c1c29;border-radius:9px;overflow:hidden;color:#ffad65;position:relative}article+article{color:#55efc6}article p{padding:8px 12px;border-bottom:1px solid #304152;font-weight:700}
+svg{width:100%;display:block;aspect-ratio:1.78;touch-action:none;cursor:grab;stroke-linecap:round;stroke-linejoin:round;fill:none}
+svg:active{cursor:grabbing}.front .s1,.back .s0{display:none}.both .s1{opacity:.65}.fade .normal{opacity:.25}.metric{background:#f1f5f6;border-radius:7px;padding:10px 13px;min-width:0}
+#measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;font-variant-numeric:tabular-nums;margin-top:14px}.metric b{display:block;font-size:17px;white-space:nowrap}.metric em{font-style:normal;color:#087058}
+.subtle,footer{font-size:13px;color:#536878}.pill{padding:5px 12px;font-size:14px;color:#096856;background:#daf3ed;border-radius:20px}#checks{margin-top:14px}footer{margin:14px 2px}#zoomNote{color:#687b87;font-size:13px}
+summary{cursor:pointer;font-weight:700}details{margin-top:18px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e7eef1;text-align:right;padding:9px 7px}td:first-child,th:first-child{text-align:left}td:nth-child(2),th:nth-child(2){text-align:left}
+@media(max-width:840px){.twins{grid-template-columns:1fr}section{padding:12px}main{padding:14px 10px}nav button{min-width:26%}#measures{grid-template-columns:1fr 1fr}.metric b{font-size:14px}.metric{padding:7px}.pill{font-size:13px}}
+</style></head>
+<body><main>
+<header><div><small>CLAW5  /  KICAD</small><h1>跨板布线对照</h1></div><span class="pill">固定布局 · 同板同尺度 · 原生重开与铜面已复核</span></header>
+<nav id="nav"></nav>
+<section>
+<div class="flex spread"><h2 id="name"></h2><div id="zoomNote">滚轮缩放 · 拖动平移 · 双击复位</div></div><p id="hint"></p>
+<div class="flex"><select id="region" aria-label="选择改动网络"></select><select id="side" aria-label="显示铜层"><option value="front">正面 F.Cu</option><option value="back">背面 B.Cu</option><option value="both">双层</option></select>
+<button id="reset">定位改动</button><button id="full">整板</button><button id="more">放大</button><button id="less">缩小</button>
+<label><input id="fade" type="checkbox">淡化背景线</label></div>
+<div class="twins front" id="twins"><article><p>优化前　·　自动布线对照</p><svg id="old"></svg></article><article><p>优化后　·　通过复核的候选</p><svg id="new"></svg></article></div>
+<div class="subtle" id="changed"></div>
+<div id="measures"></div>
+<div id="checks"></div><div class="subtle" id="gnd"></div>
+<details open><summary>全部通过的几何优化</summary><table><thead><tr><th>编号</th><th>设计</th><th>伴行 mm</th><th>三线等距 mm</th><th>折点</th><th>线长 mm</th><th>过孔</th><th>重开警告</th></tr></thead><tbody id="rows"></tbody></table></details>
+</section>
+<footer>两图按 KiCad 成板线宽和坐标绘制，橙色和绿色分别标出替换前后的线段，灰蓝为周围导线，金色为焊盘与过孔。背面采用正面透视坐标。省略铺铜，孔形只作定位。<br>
+伴行和等距覆盖沿每条导线分别取投影并集后相加。三条线共同行进 10 mm 可贡献 30 mm 等距覆盖。指标只反映几何关系。<br>
+已验证两版的原生重铺、重开、完整飞线、Gerber 探针和地脚路径。保留原有警告。未验证阻抗、载流、丝印、装配与实物电气，未放行生产。失败板及多线宽支持范围另见实验报告。</footer>
+<template id="drawings"><svg>__DRAWINGS__</svg></template>
+<script>
+const cases=__CASES__, $=s=>document.getElementById(s), panes=[$('old'),$('new')];
+let cur,view,drag;
+function show(v){view=v;for(const el of panes)el.setAttribute('viewBox',v.join(' '))}
+function style(){$('twins').className='twins '+$('side').value+($('fade').checked?' fade':'')}
+function reset(){const w=cur.windows[+$('region').value];$('side').value=w.layer?'back':'front';style();show(w.view)}
+function zoom(f,x=view[0]+view[2]/2,y=view[1]+view[3]/2){if(view[2]*f<.6||view[2]*f>cur.full[2]*3)return;show([x+(view[0]-x)*f,y+(view[1]-y)*f,view[2]*f,view[3]*f])}
+function pos(el,e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())}
+for(const el of panes){
+ el.onwheel=e=>{e.preventDefault();const p=pos(el,e);zoom(e.deltaY>0?1.2:1/1.2,p.x,p.y)};
+ el.onpointerdown=e=>{drag=pos(el,e);el.setPointerCapture(e.pointerId)};
+ el.onlostpointercapture=()=>drag=null;
+ el.onpointermove=e=>{if(drag){const p=pos(el,e);show([view[0]+drag.x-p.x,view[1]+drag.y-p.y,...view.slice(2)])}};
+ el.ondblclick=reset;
+}
+const fields=[['paired_mm','伴行覆盖 mm',2],['uniform_mm','三线等距 mm',2],['bends','可见折点',0],['mm','整板线长 mm',2],['hv_pct','横竖比例 %',2],['vias','过孔',0]];
+function pair(c,key,d){return c.stats.map(s=>s[key].toFixed(d))}
+function pick(i){
+ cur=cases[i];const [a,b]=cur.stats;
+ Array.from($('nav').children).forEach((b,j)=>b.setAttribute('aria-current',i===j));
+ $('name').textContent=cur.id+' · '+cur.name;$('hint').textContent=cur.caption;
+ panes.forEach((el,j)=>el.replaceChildren($('drawings').content.querySelector('#d'+i+'x'+j).cloneNode(true)));
+ $('region').replaceChildren();cur.windows.forEach((w,j)=>$('region').add(new Option(w.net+' · '+(w.layer?'背面':'正面'),j)));
+ $('region').value='0';reset();
+ $('changed').textContent='改动网络　'+cur.changes.join('、');
+ $('measures').replaceChildren();
+ fields.forEach(([key,label,d])=>{const [u,v]=pair(cur,key,d);const tile=document.createElement('div');tile.className='metric';tile.innerHTML=label+'<b>'+u+' → <em>'+v+'</em></b>';$('measures').append(tile)});
+ $('checks').textContent='两版 DRC 错误 0　·　完整飞线 0　·　Gerber 探针 '+a.probes+' → '+b.probes+' 个，缺失、开路、异网短接均为 0　·　警告 '+a.warnings+' → '+b.warnings;
+ const p=cur.pins;
+ $('gnd').textContent=(p.mode==='plane'?'地脚至主地铜':'无地铜面，仅比较到固定地端的几何路径')+'　'+p.same+' 个不变，'+p.shorter+' 个缩短，'+p.longer+' 个变长。网格 '+cur.step+' mm。'+(p.mode==='plane'?'最远 '+p.worst_mm.map(n=>n.toFixed(3)).join(' → ')+' mm。':'');
+}
+cases.forEach((c,i)=>{
+ const b=document.createElement('button');b.textContent=c.id;b.onclick=()=>pick(i);$('nav').append(b);
+ const tr=$('rows').insertRow();for(const cell of [c.id,c.name,...fields.filter((_,j)=>j!==4).map(([key,label,d])=>pair(c,key,d).join(' → ')),c.stats[1].warnings])tr.insertCell().textContent=cell;
+});
+$('region').onchange=$('reset').onclick=reset;$('side').onchange=$('fade').onchange=style;
+$('full').onclick=()=>{$('side').value='both';style();show(cur.full)};$('more').onclick=()=>zoom(.7);$('less').onclick=()=>zoom(1/.7);pick(0);
+</script></main></body></html>

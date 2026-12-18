@@ -9,3 +9,13 @@
 *.eprj3
 *.zip
 *.jsonl
+
+/benchmarks/*
+!/benchmarks/fullpcb-v1/
+!/benchmarks/fullpcb-v2/
+/benchmarks/fullpcb-v[12]/*
+!/benchmarks/fullpcb-v[12]/tools/
+/实验数据/
+/训练集/
+*.kicad_pcb
+*.kicad_sch

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claw5 electrical constraints v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "units", "source", "ground", "rules"],
+  "properties": {
+    "format": {"const": "claw5.electrical/v1"},
+    "units": {"const": "mm"},
+    "source": {"$ref": "#/$defs/name"},
+    "ground": {"$ref": "#/$defs/name"},
+    "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/crystal"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^\\S(?:.*\\S)?$"},
+    "pair": {
+      "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    },
+    "distance": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+    "crystal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "anchor", "pins", "nets", "crystal", "loads", "feedback",
+        "layer", "max_signal_vias", "exclude_other_nets", "guard", "margin", "buffer"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "type": {"const": "passive_crystal"},
+        "anchor": {"$ref": "#/$defs/name"},
+        "pins": {"$ref": "#/$defs/pair"},
+        "nets": {"$ref": "#/$defs/pair"},
+        "crystal": {"$ref": "#/$defs/name"},
+        "loads": {"$ref": "#/$defs/pair"},
+        "feedback": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/name"}]},
+        "layer": {"const": "top"},
+        "max_signal_vias": {"type": "integer", "const": 0},
+        "exclude_other_nets": {"const": ["top", "bottom"]},
+        "guard": {"enum": ["reserve", "ground_u"]},
+        "margin": {"$ref": "#/$defs/distance", "description": "Hard pad envelope expansion in mm"},
+        "buffer": {"$ref": "#/$defs/distance", "description": "Additional soft routing penalty band in mm"}
+      }
+    }
+  }
+}

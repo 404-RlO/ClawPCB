@@ -2,13 +2,14 @@
   "name": "agent-panel",
   "publisher": "hardware-claw2",
   "displayName": "Hardware-CLAW 2 Agent",
-  "description": "Hardware discussion, confirmed wiring and incremental ESP-IDF builds with DeepSeek.",
-  "version": "0.2.1",
+  "description": "Hardware discussion, PlatformIO builds, scoped validation and product-board candidates.",
+  "version": "0.5.3",
   "engines": {"vscode": "^1.85.0"},
   "main": "./extension.js",
   "activationEvents": ["onCommand:hardwareClaw2.open", "onStartupFinished"],
   "capabilities": {"untrustedWorkspaces": {"supported": false}},
   "contributes": {
+    "customEditors": [{"viewType": "hardwareClaw2.circuitPreview", "displayName": "Hardware-CLAW 电路预览", "selector": [{"filenamePattern": "*.png"}], "priority": "option"}],
     "commands": [{"command": "hardwareClaw2.open", "title": "Hardware-CLAW 2: 打开 Agent 页面"}],
     "configuration": {
       "title": "Hardware-CLAW 2",

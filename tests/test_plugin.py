@@ -197,7 +197,8 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
                 result = await session.call_tool('claw_environment', {})
                 self.assertFalse(result.isError)
                 data = json.loads(result.content[0].text)
-                self.assertTrue(data['idf_exists'])
+                self.assertEqual(data['build_backend'], 'platformio')
+                self.assertEqual(data['core_version'], '6.2.0')
                 self.assertNotIn('key', data)
 
 

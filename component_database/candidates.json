@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-30",
+  "candidates": [
+    {
+      "id": "community-pwm",
+      "name": "PWM信号发生器",
+      "source_id": "dlloydev-pwm",
+      "source_revision": "fb18bb52afbf96006d0fc75b70a395128786afca",
+      "url": "https://github.com/Dlloydev/Wokwi-Chip-PWM",
+      "definition_url": "https://github.com/Dlloydev/Wokwi-Chip-PWM/blob/fb18bb52afbf96006d0fc75b70a395128786afca/chip.json",
+      "priority": 1,
+      "form_factor": "virtual_instrument",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-at24cxx",
+      "name": "AT24CXX EEPROM",
+      "source_id": "venusz-at24cxx",
+      "source_revision": "f1ab2cd1f7d7bab98b1c6bbe55d63c581e4ba8fa",
+      "url": "https://github.com/venusz/at24cxx-chip",
+      "definition_url": "https://github.com/venusz/at24cxx-chip/blob/f1ab2cd1f7d7bab98b1c6bbe55d63c581e4ba8fa/chip.json",
+      "priority": 1,
+      "form_factor": "bare_chip",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-scope",
+      "name": "四通道示波器",
+      "source_id": "dlloydev-scope",
+      "source_revision": "d41d9fb3841683c93a1fa9775ac81320f4f99e8b",
+      "url": "https://github.com/Dlloydev/Wokwi-Chip-Scope",
+      "definition_url": "https://github.com/Dlloydev/Wokwi-Chip-Scope/blob/d41d9fb3841683c93a1fa9775ac81320f4f99e8b/chip.json",
+      "priority": 2,
+      "form_factor": "virtual_instrument",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-l298n",
+      "name": "L298N 双H桥",
+      "source_id": "drf5n-l298n",
+      "source_revision": "ae60f69df10ebf2e1944ea1666a085004f44bcbc",
+      "url": "https://github.com/drf5n/Wokwi-Chip-L298N",
+      "definition_url": "https://github.com/drf5n/Wokwi-Chip-L298N/blob/ae60f69df10ebf2e1944ea1666a085004f44bcbc/chip.json",
+      "priority": 2,
+      "form_factor": "unspecified",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-tb6612fng",
+      "name": "TB6612FNG 双H桥",
+      "source_id": "drf5n-tb6612fng",
+      "source_revision": "6880a49b351aa316b0a95082134574ef6d4a16b9",
+      "url": "https://github.com/drf5n/Wokwi-Chip-TB6612FNG",
+      "definition_url": "https://github.com/drf5n/Wokwi-Chip-TB6612FNG/blob/6880a49b351aa316b0a95082134574ef6d4a16b9/chip.json",
+      "priority": 2,
+      "form_factor": "unspecified",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-shtc3",
+      "name": "SHTC3 温湿度传感器",
+      "source_id": "sergio-shtc3",
+      "source_revision": "0c5313de7b5527d8be89bc1aace883fd5d68dd8d",
+      "url": "https://github.com/SergioGasquez/wokwi-shtc3",
+      "definition_url": "https://github.com/SergioGasquez/wokwi-shtc3/blob/0c5313de7b5527d8be89bc1aace883fd5d68dd8d/wokwi-chip.json",
+      "priority": 3,
+      "form_factor": "bare_chip",
+      "model_language": "Rust",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    },
+    {
+      "id": "community-a3144",
+      "name": "A3144 霍尔传感器",
+      "source_id": "georgik-custom",
+      "source_revision": "fcc73d97b313d5750c700ceba3e2417aec780472",
+      "url": "https://github.com/georgik/wokwi-custom-chips",
+      "definition_url": "https://github.com/georgik/wokwi-custom-chips/blob/fcc73d97b313d5750c700ceba3e2417aec780472/a3144/chip.json",
+      "priority": 3,
+      "form_factor": "bare_chip",
+      "model_language": "C",
+      "status": "candidate",
+      "runtime_available": false,
+      "assets_imported": false,
+      "next_checks": [
+        "逐文件许可与归属",
+        "核对引脚、电气与协议语义",
+        "取固定资产并记录哈希",
+        "独立编译模型",
+        "测试固件及Wokwi人工行为验证"
+      ]
+    }
+  ]
+}

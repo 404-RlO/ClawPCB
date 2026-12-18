@@ -2,17 +2,25 @@
   <a href="README.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong>
 </p>
 
+# ClawPCB
+
 ![Hardware CLAW · Two-layer routing on the LQ14F-B10 competition board](docs/assets/hardware-claw.png)
 
 <p align="center">
   <b>Design PCBs with AI agents. See what changed and why.</b>
 </p>
 <p align="center">
-  <a href="https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md"><b>PCB design</b></a> &nbsp; / &nbsp;
+  <a href="claw6/START.md"><b>PCB design</b></a> &nbsp; / &nbsp;
   <a href="docs/pcb-gallery.en.md"><b>Board gallery</b></a> &nbsp; / &nbsp;
   <a href="FIRMWARE.md"><b>Firmware</b></a> &nbsp; / &nbsp;
-  <a href="https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md"><b>Agent roles</b></a>
+  <a href="claw6/workflow/vision/DISPATCH.md"><b>Agent roles</b></a>
 </p>
+
+ClawPCB compares two ways to design a board. [Claw5](claw5/README.md) automates placement and routing. [Claw6](claw6/START.md) gives agents control of placement and individual routes, then checks the result with scripts and independent review.
+
+On B10, the Claw5 router passed **28 of 28** checks with a fixed layout. When the workflow also chose component positions, it passed **15 of 28** despite connecting every net. That gap motivated the move to agent-led layout and routing.
+
+[Experiment results](experiments/README.md) · [Shared dataset](datasets/README.md) · [Skill updates](claw6/workflow/fullopt2/global_skill.py)
 
 ## All 28 checks passed. Why change the board?
 
@@ -41,8 +49,8 @@ The changes added 13.50 mm of routing. Silkscreen overlaps remain, and relay iso
 
 | Goal | Resources |
 | :-- | :-- |
-| **Design a PCB with agents** | [Claw6 guide](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md) · [Compare layouts](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/fullopt2/README.md) · [Review board regions](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/README.md) |
-| **Explore multi-agent collaboration** | [Roles and review checklist](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md) · [Team selection code](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/dispatch.py) |
+| **Design a PCB with agents** | [Claw6 guide](claw6/START.md) · [Compare layouts](claw6/workflow/fullopt2/README.md) · [Review board regions](claw6/workflow/vision/README.md) |
+| **Explore multi-agent collaboration** | [Roles and review checklist](claw6/workflow/vision/DISPATCH.md) · [Team selection code](claw6/workflow/vision/dispatch.py) |
 | **Develop ESP32 firmware in VS Code** | [Setup and usage](FIRMWARE.md) · [Component catalog](configs/hardware_catalog.json) · [Codex plugin](docs/codex-plugin.md) |
 
 The homepage and gallery are available in English and Simplified Chinese. The detailed guides are in Chinese.
@@ -51,10 +59,9 @@ The homepage and gallery are available in English and Simplified Chinese. The de
 
 For simpler boards, **1 + 1** pairs one designer with an independent reviewer. When a board splits naturally into four regions, **1 + 4 + 1** assigns shared routing to a lead designer while four agents work in parallel. A reviewer with a fresh context then examines a frozen copy of the design.
 
-The PCB code lives on the [Claw6 branch](https://github.com/404-RlO/project_claw2/tree/codex/claw6-auto-pcb/claw6). In a fresh clone, run the team selection test with Python 3.11 or later. It requires no benchmark data or EDA tools.
+In a fresh clone, run the team selection test with Python 3.11 or later. It requires no benchmark data or EDA tools.
 
 ~~~powershell
-git switch codex/claw6-auto-pcb
 python -B claw6/workflow/vision/test_dispatch.py
 ~~~
 

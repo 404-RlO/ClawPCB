@@ -4,7 +4,7 @@
 
 # Board gallery
 
-[Back to the English homepage](../README.en.md) · [Claw6 workflow](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md)
+[Back to the English homepage](../README.en.md) · [Claw6 workflow](../claw6/START.md)
 
 ## 01　LQ14F-B10 · Two-layer routing
 
@@ -24,7 +24,7 @@ The yellow traces on the left serve X1. The pink traces on the right serve U12. 
 
 All four crystal traces have a continuous ground reference on the bottom layer. A separate check is needed to see whether a guard trace runs alongside them on the top layer. Both team configurations now require the independent reviewer to inspect the crystal traces, openings in the guards and keepout areas on both layers.
 
-[B10 crystal rules](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/rules/LQ14F-B10.electrical.json) · [Review checklist](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md)
+[B10 crystal rules](../claw6/rules/LQ14F-B10.electrical.json) · [Review checklist](../claw6/workflow/vision/DISPATCH.md)
 
 ## 03　P096 · Two layouts from the same KiCad input
 

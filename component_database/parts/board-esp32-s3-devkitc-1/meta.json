@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "id": "board-esp32-s3-devkitc-1",
+  "name": "ESP32-S3 DevKitC-1",
+  "kind": "board",
+  "category": "Microcontrollers",
+  "aliases": [],
+  "identity": {
+    "form_factor": "development_board",
+    "manufacturer": null,
+    "mpn": null,
+    "notes": "目录模型类型；未等同于具体裸芯片或模块料号。"
+  },
+  "status": "catalogued",
+  "source_ids": [
+    "wokwi-docs",
+    "wokwi-boards"
+  ],
+  "references": [
+    "https://docs.wokwi.com/guides/esp32",
+    "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-s3-devkitc-1/board.json"
+  ],
+  "provenance": {
+    "origin": "existing_catalog_snapshot",
+    "snapshot_path": "configs/hardware_catalog.json",
+    "snapshot_sha256": "65aca154ddec3f30f8d1c8e6d07b20043bfd3fcfcb2f661da8b6f9ac25f91079",
+    "snapshot_checked_on": "2026-10-27",
+    "imported_on": "2026-10-30",
+    "upstream_revision": null,
+    "note": "原快照没有固定上游提交；sources.json的当前版本不能追认成这些字段的来源版本。"
+  },
+  "license": {
+    "spdx": null,
+    "status": "needs_review",
+    "note": "仅导入项目现有公开元数据；未复制上游模型二进制，未推定资产许可证。"
+  },
+  "electrical": {
+    "supply_voltage": null,
+    "logic_voltage": null,
+    "interfaces": [],
+    "notes": "未提取或复核电压、上拉、驱动能力及协议约束。"
+  },
+  "definition": {
+    "id": "board-esp32-s3-devkitc-1",
+    "name": "ESP32-S3 DevKitC-1",
+    "kind": "board",
+    "category": "Microcontrollers",
+    "pins": [
+      "3V3.1",
+      "3V3.2",
+      "RST",
+      "4",
+      "5",
+      "6",
+      "7",
+      "15",
+      "16",
+      "17",
+      "18",
+      "8",
+      "3",
+      "46",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "5V",
+      "GND.1",
+      "GND.2",
+      "TX",
+      "RX",
+      "1",
+      "2",
+      "42",
+      "41",
+      "40",
+      "39",
+      "38",
+      "37",
+      "36",
+      "35",
+      "0",
+      "45",
+      "48",
+      "47",
+      "21",
+      "20",
+      "19",
+      "GND.3",
+      "GND.4"
+    ],
+    "pin_map": {
+      "3V3.1": "power(3.3)",
+      "3V3.2": "power(3.3)",
+      "RST": "CHIP_PU",
+      "4": "GPIO4",
+      "5": "GPIO5",
+      "6": "GPIO6",
+      "7": "GPIO7",
+      "15": "GPIO15",
+      "16": "GPIO16",
+      "17": "GPIO17",
+      "18": "GPIO18",
+      "8": "GPIO8",
+      "3": "GPIO3",
+      "46": "GPIO46",
+      "9": "GPIO9",
+      "10": "GPIO10",
+      "11": "GPIO11",
+      "12": "GPIO12",
+      "13": "GPIO13",
+      "14": "GPIO14",
+      "5V": "power(5)",
+      "GND.1": "GND",
+      "GND.2": "GND",
+      "TX": "GPIO43",
+      "RX": "GPIO44",
+      "1": "GPIO1",
+      "2": "GPIO2",
+      "42": "GPIO42",
+      "41": "GPIO41",
+      "40": "GPIO40",
+      "39": "GPIO39",
+      "38": "GPIO38",
+      "37": "GPIO37",
+      "36": "GPIO36",
+      "35": "GPIO35",
+      "0": "GPIO0",
+      "45": "GPIO45",
+      "48": "GPIO48",
+      "47": "GPIO47",
+      "21": "GPIO21",
+      "20": "GPIO20",
+      "19": "GPIO19",
+      "GND.3": "GND",
+      "GND.4": "GND"
+    },
+    "target": "esp32s3",
+    "build_backend": "platformio",
+    "source": "official_wokwi",
+    "simulator": "builtin",
+    "status": "adapter_available",
+    "docs": "https://docs.wokwi.com/guides/esp32",
+    "pin_source": "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-s3-devkitc-1/board.json",
+    "build": {
+      "platform": "platformio/espressif32@8.0.0",
+      "board": "esp32-s3-devkitc-1",
+      "framework": "espidf",
+      "target": "esp32s3",
+      "extension": "bin",
+      "options": {}
+    }
+  },
+  "assets": {
+    "kind": "wokwi_builtin",
+    "wokwi_type": "board-esp32-s3-devkitc-1",
+    "files": []
+  },
+  "verification": {
+    "pin_definition": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32",
+        "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-s3-devkitc-1/board.json"
+      ]
+    },
+    "electrical": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "model": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32"
+      ]
+    },
+    "build": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "simulation": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "physical": {
+      "state": "not_checked",
+      "evidence": []
+    }
+  },
+  "notes": []
+}

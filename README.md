@@ -2,17 +2,25 @@
   <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a>
 </p>
 
+# ClawPCB
+
 ![Hardware CLAW · 国赛 LQ14F-B10 的双层布线](docs/assets/hardware-claw.png)
 
 <p align="center">
   <b>让 AI 参与画板，也让每一次改线都有据可查。</b>
 </p>
 <p align="center">
-  <a href="https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md"><b>自动 PCB</b></a>　 / 　
+  <a href="claw6/START.md"><b>自动 PCB</b></a>　 / 　
   <a href="docs/pcb-gallery.md"><b>工程图集</b></a>　 / 　
   <a href="FIRMWARE.md"><b>固件开发</b></a>　 / 　
-  <a href="https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md"><b>Agent 分工</b></a>
+  <a href="claw6/workflow/vision/DISPATCH.md"><b>Agent 分工</b></a>
 </p>
+
+[Claw5](claw5/README.md) 用算法自动摆件、布线。[Claw6](claw6/START.md) 让 AI 从原理图出发，比较布局方案，决定每段走线，再用程序量测和独立终审检查结果。
+
+为什么换方法？在同一块 B10 上，Claw5 固定摆位后能通过 **28/28** 项检查。让算法连摆位一起决定，飞线仍为零，却只通过 **15/28** 项。我们于是把布局和走线交给 AI 一起考虑，保留原来的验收标准。
+
+[实验结果与 Token 对比](experiments/README.md) · [合并数据集](datasets/README.md) · [Skill 如何更新](claw6/START.md#skill)
 
 ## 一块板，28 项全过，还要改吗？
 
@@ -39,18 +47,17 @@
 
 | 想做什么 | 入口 |
 | :-- | :-- |
-| **让 Agent 画一块 PCB** | [Claw6 上手指南](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md) · [布局候选比较](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/fullopt2/README.md) · [局部看图](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/README.md) |
-| **研究多 Agent 协作** | [分工与终审规则](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md) · [查看分流代码](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/dispatch.py) |
+| **让 Agent 画一块 PCB** | [Claw6 上手指南](claw6/START.md) · [布局候选比较](claw6/workflow/fullopt2/README.md) · [局部看图](claw6/workflow/vision/README.md) |
+| **研究多 Agent 协作** | [分工与终审规则](claw6/workflow/vision/DISPATCH.md) · [查看分流代码](claw6/workflow/vision/dispatch.py) |
 | **在 VS Code 里开发 ESP32 固件** | [安装与使用](FIRMWARE.md) · [器件目录](configs/hardware_catalog.json) · [Codex 插件](docs/codex-plugin.md) |
 
 ### 自动 PCB · Claw6
 
 简单板采用 **1＋1**，一个 Agent 整板设计，另一个独立终审。能划分出四个明确工作区的复杂板采用 **1＋4＋1**，主设计师负责公共走线，四名设计者并行处理各区，最后由新上下文的审查员复核封存稿。
 
-自动 PCB 代码在 [Claw6 分支](https://github.com/404-RlO/project_claw2/tree/codex/claw6-auto-pcb/claw6)。新克隆仓库后，可以用 Python 3.11 或更高版本跑分流测试，无需题库或 EDA 软件。
+新克隆仓库后，可以用 Python 3.11 或更高版本跑分流测试，无需题库或 EDA 软件。
 
 ~~~powershell
-git switch codex/claw6-auto-pcb
 python -B claw6/workflow/vision/test_dispatch.py
 ~~~
 

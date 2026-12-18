@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"
+          },
+          "source_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "definition_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "form_factor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_language": {
+            "enum": [
+              "C",
+              "Rust"
+            ]
+          },
+          "status": {
+            "const": "candidate"
+          },
+          "runtime_available": {
+            "const": false
+          },
+          "assets_imported": {
+            "const": false
+          },
+          "next_checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source_id",
+          "source_revision",
+          "url",
+          "definition_url",
+          "priority",
+          "form_factor",
+          "model_language",
+          "status",
+          "runtime_available",
+          "assets_imported",
+          "next_checks"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "checked_on",
+    "candidates"
+  ],
+  "additionalProperties": false
+}

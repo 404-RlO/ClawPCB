@@ -32,3 +32,12 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local research data and private evidence
+/PCB数据集/
+/PCB研究/
+/实验文档/
+**/.vision/
+*.jsonl
+*.docx
+*.pdf

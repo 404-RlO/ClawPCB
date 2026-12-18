@@ -1,0 +1,14 @@
+/.local/
+/训练集/
+/实验数据/
+/out/
+/benchmark/cases/
+/benchmark/references/
+/benchmark/sources/
+/benchmark/results/
+/benchmark/reports/
+/benchmark/constraints/*.lock.json
+/benchmark/constraints/corpus.json
+*.kicad_pcb
+*.epcb2
+*.zip

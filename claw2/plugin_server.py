@@ -9,6 +9,7 @@ from mcp.types import ToolAnnotations
 from .plugin_service import PluginService
 from scripts.environment import ROOT, configuration
 from pathlib import Path
+from .platformio import runtime_settings, CORE_VERSION
 
 service = PluginService()
 
@@ -29,10 +30,10 @@ external = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldH
 
 @mcp.tool(annotations=read)
 def claw_environment() -> dict:
-    """无模型调用地检查本地工程、ESP-IDF/Python路径和确认方式；不读取凭据。"""
-    settings = configuration()
-    return {"root": str(ROOT), "python_exists": Path(settings["esp_idf"]["python"]).is_file(),
-            "idf_exists": (Path(settings["esp_idf"]["root"]) / "tools/idf.py").is_file(),
+    """无模型调用地检查本地工程、PlatformIO/Python路径和确认方式；不读取凭据。"""
+    settings = runtime_settings()
+    return {"root": str(ROOT), "python_exists": Path(settings["python"]).is_file(),
+            "build_backend": "platformio", "core_version": CORE_VERSION, "core_dir": settings["core_dir"],
             "confirmation": "Codex chat question + backend-verified local user-message receipt; optional native MCP form",
             "simulation": "VS Code CLI + official Wokwi URI; trust/license/visual verification require the user",
             "development_ui": "Codex conversation; VS Code opens only when the user explicitly requests Wokwi simulation",

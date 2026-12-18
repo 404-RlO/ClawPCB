@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "wokwi-pi-pico",
+  "name": "Raspberry Pi Pico",
+  "kind": "board",
+  "category": "Microcontrollers",
+  "aliases": [],
+  "identity": {
+    "form_factor": "development_board",
+    "manufacturer": null,
+    "mpn": null,
+    "notes": "目录模型类型；未等同于具体裸芯片或模块料号。"
+  },
+  "status": "catalogued",
+  "source_ids": [
+    "wokwi-docs"
+  ],
+  "references": [
+    "https://docs.wokwi.com/parts/wokwi-pi-pico"
+  ],
+  "provenance": {
+    "origin": "existing_catalog_snapshot",
+    "snapshot_path": "configs/hardware_catalog.json",
+    "snapshot_sha256": "65aca154ddec3f30f8d1c8e6d07b20043bfd3fcfcb2f661da8b6f9ac25f91079",
+    "snapshot_checked_on": "2026-10-27",
+    "imported_on": "2026-10-30",
+    "upstream_revision": null,
+    "note": "原快照没有固定上游提交；sources.json的当前版本不能追认成这些字段的来源版本。"
+  },
+  "license": {
+    "spdx": null,
+    "status": "needs_review",
+    "note": "仅导入项目现有公开元数据；未复制上游模型二进制，未推定资产许可证。"
+  },
+  "electrical": {
+    "supply_voltage": null,
+    "logic_voltage": null,
+    "interfaces": [],
+    "notes": "未提取或复核电压、上拉、驱动能力及协议约束。"
+  },
+  "definition": {
+    "id": "wokwi-pi-pico",
+    "name": "Raspberry Pi Pico",
+    "category": "Microcontrollers",
+    "kind": "board",
+    "pins": [
+      "GP0",
+      "GP1",
+      "GP2",
+      "GP3",
+      "GP4",
+      "GP5",
+      "GP6",
+      "GP7",
+      "GP8",
+      "GP9",
+      "GP10",
+      "GP11",
+      "GP12",
+      "GP13",
+      "GP14",
+      "GP15",
+      "GP16",
+      "GP17",
+      "GP18",
+      "GP19",
+      "GP20",
+      "GP21",
+      "GP22",
+      "GP26",
+      "GP27",
+      "GP28",
+      "GND.1",
+      "GND.2",
+      "GND.3",
+      "GND.4",
+      "GND.5",
+      "GND.6",
+      "GND.7",
+      "GND.8",
+      "VSYS",
+      "VBUS",
+      "3V3",
+      "TP4",
+      "TP5"
+    ],
+    "attributes": [],
+    "pin_map": {
+      "GP0": "GPIO0",
+      "GP1": "GPIO1",
+      "GP2": "GPIO2",
+      "GP3": "GPIO3",
+      "GP4": "GPIO4",
+      "GP5": "GPIO5",
+      "GP6": "GPIO6",
+      "GP7": "GPIO7",
+      "GP8": "GPIO8",
+      "GP9": "GPIO9",
+      "GP10": "GPIO10",
+      "GP11": "GPIO11",
+      "GP12": "GPIO12",
+      "GP13": "GPIO13",
+      "GP14": "GPIO14",
+      "GP15": "GPIO15",
+      "GP16": "GPIO16",
+      "GP17": "GPIO17",
+      "GP18": "GPIO18",
+      "GP19": "GPIO19",
+      "GP20": "GPIO20",
+      "GP21": "GPIO21",
+      "GP22": "GPIO22",
+      "GP26": "GPIO26",
+      "GP27": "GPIO27",
+      "GP28": "GPIO28",
+      "GND.1": "GND",
+      "GND.2": "GND",
+      "GND.3": "GND",
+      "GND.4": "GND",
+      "GND.5": "GND",
+      "GND.6": "GND",
+      "GND.7": "GND",
+      "GND.8": "GND",
+      "VSYS": "power(5)",
+      "VBUS": "power(5)",
+      "3V3": "power(3.3)",
+      "TP4": "GPIO23",
+      "TP5": "GPIO25"
+    },
+    "source": "official_wokwi",
+    "simulator": "builtin",
+    "docs": "https://docs.wokwi.com/parts/wokwi-pi-pico",
+    "target": "rp2040",
+    "build_backend": "platformio",
+    "status": "adapter_available",
+    "pin_source": "https://docs.wokwi.com/parts/wokwi-pi-pico",
+    "build": {
+      "platform": "https://github.com/maxgerhardt/platform-raspberrypi.git#5d4561a05e3b212660ac6fdd3fbfb328d1988aa1",
+      "board": "pico",
+      "framework": "arduino",
+      "target": "rp2040",
+      "extension": "uf2",
+      "options": {
+        "board_build.core": "earlephilhower"
+      }
+    }
+  },
+  "assets": {
+    "kind": "wokwi_builtin",
+    "wokwi_type": "wokwi-pi-pico",
+    "files": []
+  },
+  "verification": {
+    "pin_definition": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/parts/wokwi-pi-pico"
+      ]
+    },
+    "electrical": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "model": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/parts/wokwi-pi-pico"
+      ]
+    },
+    "build": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "simulation": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "physical": {
+      "state": "not_checked",
+      "evidence": []
+    }
+  },
+  "notes": []
+}

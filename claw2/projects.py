@@ -7,8 +7,8 @@ import re
 from scripts.environment import ROOT
 
 WORKSPACE = ROOT / "workspace"
-SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".txt", ".json", ".toml", ".md", ".defaults"}
-BLOCKED = {"build", "managed_components", "dependencies.lock", "sdkconfig", "secrets", "credentials"}
+SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".txt", ".json", ".toml", ".md", ".defaults", ".ini", ".yaml", ".yml", ".ld", ".s"}
+BLOCKED = {"build", "managed_components", "dependencies.lock", "sdkconfig", "sdkconfig.claw", "secrets", "credentials"}
 
 
 def project_path(name: str, *, exists=True) -> Path:
@@ -54,7 +54,7 @@ class ProjectFiles:
             or "credential" in p.lower() or p.lower().endswith(".dpapi") for p in rel.parts
         ) or ".." in rel.parts:
             raise ValueError("文件路径不允许")
-        if rel.suffix.lower() not in SUFFIXES:
+        if rel.suffix.lower() not in SUFFIXES and relative != "claw_platformio.py":
             raise ValueError("仅允许工程文本文件")
         candidate = self.root / rel
         if not candidate.resolve().is_relative_to(self.root) or candidate.resolve() != candidate:

@@ -4,7 +4,7 @@
 
 # 工程图集
 
-[返回首页](../README.md)　 / 　[查看 Claw6 工作流](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md)
+[返回首页](../README.md)　 / 　[查看 Claw6 工作流](../claw6/START.md)
 
 ## 01　LQ14F-B10 · 双层布线
 
@@ -22,7 +22,7 @@
 
 四条晶振信号在底层都有连续参考地。这个结果回答了“信号下方有没有地”，同层护地还要逐段检查。现在两种协作模式都要求独立审查员单列晶振引线、护地开口和双层禁入区域。
 
-[查看 B10 晶振规则](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/rules/LQ14F-B10.electrical.json) · [查看终审清单](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/workflow/vision/DISPATCH.md)
+[查看 B10 晶振规则](../claw6/rules/LQ14F-B10.electrical.json) · [查看终审清单](../claw6/workflow/vision/DISPATCH.md)
 
 ## 03　P096 · 同一块板的两次布局
 

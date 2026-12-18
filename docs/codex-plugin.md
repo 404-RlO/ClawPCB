@@ -1,7 +1,7 @@
 # Hardware-CLAW 本地 Codex 插件
 
 插件ID：`hardware-claw2@hardware-claw-local`。源文件在`integrations/codex-plugin/hardware-claw2/`。
-这是复用本机project_claw2和ESP-IDF的本地插件；未发布公共目录、未上传工程或凭据。
+这是复用本机project_claw2和PlatformIO的本地插件；当前版本0.1.4，未发布公共目录、未上传工程或凭据。
 
 0.1.1起，技能与MCP指令明确禁止本流程调用Computer Use、截图及鼠标键盘自动化。VS Code通过本机CLI启动，Wokwi通过官方插件URI交接；只读取任务回执，实际图形由用户确认。工具缺失或启动失败时也不自动改用电脑操作。
 
@@ -10,7 +10,7 @@
 1. 在Codex本地聊天选择 **Hardware-CLAW** 插件；安装后若旧聊天没有新工具，重新打开应用并新建本地聊天选择插件。
 2. 输入：“新建alarm_demo，我想做温湿度报警器，请先帮我选择开发板和器件。”
 3. Codex查询目录、展示清单，通过聊天中的问题请求你确认硬件；之后展示接线并再次请求确认。0.1.3默认不依赖MCP原生表单。
-4. 两次确认后，在Codex中让现有DeepSeek Agent生成固件，或通过受限文件工具作小修改；编译使用ESP-IDF最小组件构建和缓存，日志与修复也留在聊天里。
+4. 两次确认后，在Codex中让现有DeepSeek Agent生成固件，或通过受限文件工具作小修改；编译统一使用PlatformIO和缓存，ESP32保留espidf框架及最小组件构建，日志与修复也留在聊天里。
 5. 0.1.2起，生成/编译默认不启动仿真；只有你明确要求运行Wokwi才打开VS Code承载官方模拟器。其余开发步骤无需打开VS Code。工作区信任、许可证和图形行为由用户完成/观察。
 
 首次URI交接可能出现“Allow Hardware-CLAW 2 Wokwi Preview ...”安全提示，需要用户手动Open。点击后继续查询原job_id即可更新回执，无需重新编译或重复启动。
@@ -24,7 +24,7 @@ JSON-only自定义器件仍没有模拟行为。Arduino/Pico/STM32仍需另接�
 
 ## 安装与维护
 
-先保持本机既有ESP-IDF、官方Wokwi及桥接扩展可用，再执行：
+先运行scripts/setup_platformio.py准备PlatformIO，并保持官方Wokwi及桥接扩展可用，再执行：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt

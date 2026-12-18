@@ -9,6 +9,8 @@ try {
     }
     & '.\.venv\Scripts\python.exe' -m pip install -r requirements.lock.txt
     if ($LASTEXITCODE -ne 0) { throw '安装依赖失败' }
+    & '.\.venv\Scripts\python.exe' scripts/setup_platformio.py
+    if ($LASTEXITCODE -ne 0) { throw '安装PlatformIO失败' }
     & '.\.venv\Scripts\python.exe' scripts/install_wokwi_bridge.py
     if ($LASTEXITCODE -ne 0) { throw '安装Wokwi桥接失败' }
     & '.\.venv\Scripts\python.exe' scripts/install_agent_panel.py

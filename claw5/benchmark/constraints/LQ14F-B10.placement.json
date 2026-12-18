@@ -1,0 +1,21 @@
+{
+  "format": "claw5.b10-placement/v1",
+  "units": "mm",
+  "locks": ["U17", "DC1", "H2", "FPC1", "CN11", "CN5", "TP1", "TP2", "TP3", "TP4"],
+  "gap": 0.23, "edge": 0.4, "step": 0.5,
+  "terminal_inset": 5.8, "usb_inset": 5.65, "usb_pitch": 16,
+  "relay_pitch": [11.5, 11.65, 11.8],
+  "relay_unit": {
+    "output": [0, 0, 90],
+    "relay": [-15.8, -1.7, 0],
+    "driver": [-32.1, -1.7, 270],
+    "clamp": [-22.4, 2.95, 0],
+    "switch": [-16.4, 2.95, 180],
+    "input_r": [-32.1, 2.95, 180],
+    "bias": [-12.4, 2.95, 180],
+    "pull": [-8.35, 2.95, 0]
+  },
+  "clock_split": [4, 4.5, 5, 5.5],
+  "clock_depth": [5, 5.5, 6, 6.5, 7, 8],
+  "clock_shift": [0, 0.5, 1, 1.5, 2]
+}

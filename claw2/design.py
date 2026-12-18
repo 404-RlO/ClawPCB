@@ -9,6 +9,7 @@ from scripts.environment import ROOT
 from .catalog import device, custom_directory
 from .projects import project_path
 from .build_profile import LEGACY_PROJECT, MINIMAL_PROJECT
+from .platformio import profile, outputs, board_attributes, project_configuration, esp_hook, LIBRARIES, validate_libraries
 
 
 def digest(value):
@@ -169,8 +170,7 @@ class DesignStore:
         board = device(self.project, state["hardware"]["board"])
         self.check_hardware(state["hardware"])
         self.validate_wiring(state["hardware"], state["wiring"]["connections"])
-        if board.get("build_backend") != "esp-idf":
-            raise ValueError("此板已列入Wokwi目录，但尚未接入本机编译适配器，请选择ESP32系列或补充工具链")
+        profile(board["id"])
         for part in state["hardware"]["parts"]:
             current = device(self.project, part["type"])
             if current.get("definition_hash") != part.get("definition_hash"):
@@ -205,30 +205,32 @@ class DesignStore:
 
     def apply(self):
         state = self.assert_contract()
-        if state["applied"]:
-            # Managed build configuration can evolve without changing the
-            # user's board or wiring. Check the old contract before migration.
-            cmake = self.project_dir / "CMakeLists.txt"
-            if cmake.read_text("utf-8") == LEGACY_PROJECT:
-                backup = self.directory / "before-build-profile" / str(state["revision"]) / "CMakeLists.txt"
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                backup.write_bytes(cmake.read_bytes())
-                cmake.write_text(MINIMAL_PROJECT, "utf-8")
-                state["applied"]["hashes"]["CMakeLists.txt"] = hashlib.sha256(cmake.read_bytes()).hexdigest()
-                return self.save(state, "minimal_build_profile_applied")
+        build = profile(state["hardware"]["board"])
+        hook = esp_hook() if build["framework"] == "espidf" else ""
+        build_signature = digest({"profile": build, "configuration": project_configuration(build),
+                                  "hook": hook, "board_attributes": board_attributes(build)})
+        if (state["applied"] and state["applied"].get("build_backend") == "platformio" and
+                state["applied"].get("build_signature") == build_signature):
             return state
         board = device(self.project, state["hardware"]["board"])
-        parts = [{"type": board["id"], "id": "mcu", "top": 0, "left": 0, "attrs": {}}]
+        parts = [{"type": board["id"], "id": "mcu", "top": 0, "left": 0, "attrs": board_attributes(build)}]
         for index, part in enumerate(state["hardware"]["parts"]):
             parts.append({"type": part["type"], "id": part["id"], "attrs": part["attrs"],
                           "top": (index // 3) * 120, "left": 220 + (index % 3) * 130})
         diagram = {"version": 1, "author": "Hardware-CLAW 2", "editor": "wokwi", "parts": parts,
                    "connections": [[w["from"], w["to"], "green", []] for w in state["wiring"]["connections"]]}
-        config = '[wokwi]\nversion = 1\nfirmware = "build/flasher_args.json"\nelf = "build/claw2_firmware.elf"\n'
+        artifacts = outputs(build)
+        config = '[wokwi]\nversion = 1\nfirmware = "' + artifacts["firmware"] + '"\nelf = "' + artifacts["elf"] + '"\n'
         pending = {"diagram.json": json.dumps(diagram, ensure_ascii=False, indent=2),
-                   "sdkconfig.defaults": 'CONFIG_IDF_TARGET="' + board["target"] + '"\n',
-                   "CMakeLists.txt": MINIMAL_PROJECT,
-                   "hardware.json": json.dumps({"board": board["id"], "target": board["target"], "plan_hash": self.plan_hash(state)}, indent=2)}
+                   "platformio.ini": project_configuration(build),
+                   "hardware.json": json.dumps({"board": board["id"], "target": build["target"], "build_backend": "platformio",
+                                                "build": build, "plan_hash": self.plan_hash(state)}, indent=2)}
+        if build["framework"] == "espidf":
+            cmake = self.project_dir / "CMakeLists.txt"
+            pending["CMakeLists.txt"] = (cmake.read_text("utf-8") if cmake.exists() and cmake.read_text("utf-8") not in
+                                         (LEGACY_PROJECT, MINIMAL_PROJECT) else MINIMAL_PROJECT)
+            pending["sdkconfig.defaults"] = 'CONFIG_IDF_TARGET="' + build["target"] + '"\n'
+            pending["claw_platformio.py"] = hook
         for part in state["hardware"]["parts"]:
             if not part["type"].startswith("chip-"):
                 continue
@@ -257,13 +259,24 @@ class DesignStore:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(raw)
             hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-        main = self.project_dir / "main"
-        main.mkdir(exist_ok=True)
-        if not (main / "main.c").exists():
-            (main / "main.c").write_text('#include "freertos/FreeRTOS.h"\n#include "freertos/task.h"\nvoid app_main(void) { while (1) vTaskDelay(pdMS_TO_TICKS(1000)); }\n', "utf-8")
-        if not (main / "CMakeLists.txt").exists():
-            (main / "CMakeLists.txt").write_text('idf_component_register(SRCS "main.c" INCLUDE_DIRS ".")\n', "utf-8")
-        state["applied"] = {"plan_hash": self.plan_hash(state), "hashes": hashes}
+        libraries = self.project_dir / "claw-libraries.ini"
+        if not libraries.exists():
+            libraries.write_text(LIBRARIES, "utf-8")
+        validate_libraries(libraries.read_text("utf-8"))
+        if build["framework"] == "espidf":
+            main = self.project_dir / "main"
+            main.mkdir(exist_ok=True)
+            if not (main / "main.c").exists() and not (main / "main.cpp").exists():
+                (main / "main.c").write_text('#include "freertos/FreeRTOS.h"\n#include "freertos/task.h"\nvoid app_main(void) { while (1) vTaskDelay(pdMS_TO_TICKS(1000)); }\n', "utf-8")
+            if not (main / "CMakeLists.txt").exists():
+                (main / "CMakeLists.txt").write_text('idf_component_register(SRCS "main.c" INCLUDE_DIRS ".")\n', "utf-8")
+        else:
+            source = self.project_dir / "src/main.cpp"
+            source.parent.mkdir(exist_ok=True)
+            if not any(source.parent.glob("*.c")) and not any(source.parent.glob("*.cpp")):
+                source.write_text('#include <Arduino.h>\nvoid setup() {}\nvoid loop() { delay(1000); }\n', "utf-8")
+        state["applied"] = {"plan_hash": self.plan_hash(state), "hashes": hashes,
+                            "build_backend": "platformio", "build_profile": build, "build_signature": build_signature}
         return self.save(state, "confirmed_design_applied")
 
     def preview_blockers(self):
@@ -274,6 +287,8 @@ class DesignStore:
         state = self.assert_contract()
         if relative in (state.get("applied") or {}).get("hashes", {}) or relative.startswith("chips/"):
             raise ValueError("此文件由用户确认方案生成，不能由代码Agent修改；请先重新确认硬件/接线")
+        if relative == "claw-libraries.ini":
+            validate_libraries(content)
         if Path(relative).suffix.lower() not in {".c", ".h", ".cpp", ".hpp"}:
             return
         board = device(self.project, state["hardware"]["board"])
@@ -281,7 +296,7 @@ class DesignStore:
         for connection in state["wiring"]["connections"]:
             for endpoint in (connection["from"], connection["to"]):
                 if endpoint.startswith("mcu:"):
-                    target = board["pin_map"].get(endpoint[4:], "")
+                    target = board["pin_map"].get(endpoint[4:], endpoint[4:])
                     if re.fullmatch(r"GPIO\d+", target):
                         allowed.add(int(target[4:]))
         # Ignore comments and string literals; this is a conservative GPIO lint,
@@ -294,7 +309,13 @@ class DesignStore:
             raise ValueError("源码引用未确认GPIO：" + ",".join(map(str, sorted(referenced - allowed))))
 
     def validate_sources(self):
-        for folder in (self.project_dir / "main", self.project_dir / "components"):
+        libraries = self.project_dir / "claw-libraries.ini"
+        if libraries.exists():
+            validate_libraries(libraries.read_text("utf-8"))
+        state = self.assert_contract()
+        framework = profile(state["hardware"]["board"])["framework"]
+        folders = ("main", "components", "include", "lib") if framework == "espidf" else ("src", "include", "lib")
+        for folder in (self.project_dir / name for name in folders):
             if not folder.exists():
                 continue
             for path in folder.rglob("*"):

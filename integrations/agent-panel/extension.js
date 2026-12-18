@@ -6,9 +6,15 @@ const crypto = require('node:crypto');
 const {spawn} = require('node:child_process');
 const readline = require('node:readline');
 const {PreviewQueue} = require('./preview-queue');
+const {registeredResearchUrl} = require('./research-links');
+const {checkedArtifact,checkedDraft} = require('./pcb-files');
+const {previewPayload,registerPCBPreview} = require('./pcb-preview');
 let backend, panel, output, root, active = false, activeId, generation = 0;
 let projects = [], history = [];
 let previewQueue;
+let pcbPreviewQueue = Promise.resolve();
+let circuitViewer;
+let contextPath;
 
 function locate(context) {
   const configured = vscode.workspace.getConfiguration('hardwareClaw2').get('projectRoot');
@@ -41,7 +47,11 @@ function start(context) {
     if (currentGeneration !== generation) return;
     try {
       const event = JSON.parse(line);
-      if (['finished', 'error'].includes(event.event) && (!event.id || event.id === activeId)) active = false;
+      if (event.event === 'pcb_artifact' || event.event === 'pcb_editable_source') {
+        pcbFile(event).catch(error=>post({event:'pcb_action_error',project:event.project,error:error.message}));
+        return;
+      }
+      if (['finished', 'error', 'probe_result'].includes(event.event) && (!event.id || event.id === activeId)) active = false;
       post(event);
       if (event.event === 'preview_ready') preview(event).catch(() => post({event: 'preview_status', status: 'failed', text: 'Wokwi交接失败，请检查工作区与插件'}));
     } catch (_) { output.appendLine('后端返回了无效消息'); }
@@ -55,6 +65,26 @@ function start(context) {
 function send(command) {
   if (!backend) throw Error('后端未连接，请重新打开Agent页面');
   backend.stdin.write(JSON.stringify({...command, id: command.id || crypto.randomUUID()}) + '\n');
+}
+async function pcbFile(event){
+  if(event.event==='pcb_editable_source'){
+    await vscode.window.showTextDocument(vscode.Uri.file(checkedDraft(root,event)));
+    post({event:'pcb_edit_ready',project:event.project});return;
+  }
+  const filename=checkedArtifact(root,event);
+  if(event.purpose==='preview'){
+    const opening=pcbPreviewQueue.then(async()=>{
+      checkedArtifact(root,event);
+      const payload=await previewPayload(root,contextPath,event);
+      const detached=await circuitViewer.open(filename,payload);
+      post({event:'pcb_preview_opened',project:event.project,run_id:event.run_id,key:event.key,current:event.current,detached});
+    });
+    pcbPreviewQueue=opening.catch(()=>{});
+    await opening;
+  }else if(event.purpose==='download'){
+    const destination=await vscode.window.showSaveDialog({defaultUri:vscode.Uri.file(path.join(root,event.suggested_name))});
+    if(destination){checkedArtifact(root,event);await fs.promises.copyFile(filename,destination.fsPath);post({event:'pcb_saved',project:event.project});}
+  }else await vscode.window.showTextDocument(vscode.Uri.file(filename));
 }
 function validatePreview(event) {
   // Backend constructs the request; never accept paths from Webview messages.
@@ -121,6 +151,8 @@ function stop() {
 exports.activate = context => {
   output = vscode.window.createOutputChannel('Hardware-CLAW 2');
   root = locate(context);
+  contextPath = context.extensionPath;
+  circuitViewer = registerPCBPreview(vscode,context);
   previewQueue = new PreviewQueue(context.globalState,
     entry => path.relative(root, entry.root || '') === '' && (vscode.workspace.workspaceFolders || [])
       .some(folder => path.relative(folder.uri.fsPath, entry.project_dir) === ''),
@@ -136,11 +168,12 @@ exports.activate = context => {
         enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')]
       });
       const script = panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', 'panel.js'));
+      const markdown = panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', 'markdown.js'));
       const css = panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', 'panel.css'));
       const nonce = crypto.randomBytes(18).toString('base64');
       panel.webview.html = fs.readFileSync(path.join(context.extensionPath, 'media/panel.html'), 'utf8')
         .replaceAll('{{csp}}', panel.webview.cspSource).replaceAll('{{nonce}}', nonce)
-        .replace('{{script}}', script.toString()).replace('{{css}}', css.toString());
+        .replace('{{script}}', script.toString()).replace('{{markdown}}', markdown.toString()).replace('{{css}}', css.toString());
       panel.onDidDispose(() => {panel = undefined;});
       panel.webview.onDidReceiveMessage(async message => {
         try {
@@ -153,13 +186,40 @@ exports.activate = context => {
             if (last) await vscode.window.showTextDocument(vscode.Uri.file(last.report_path));
             return;
           }
+          if (message.command === 'probeSnapshot') {
+            if (active || !projects.includes(message.project)) throw Error('请先选择工程并等待当前任务结束');
+            activeId = crypto.randomUUID(); active = true;
+            send({id:activeId,command:'probe_snapshot',project:message.project,revision:message.revision});
+            return;
+          }
           if (message.command === 'retryPreview') {
             if (active) throw Error('请等待当前任务结束再打开Wokwi');
             send({command: 'retry_preview', project: message.project});
             return;
           }
           if (message.command === 'cancel') {send({command: 'cancel'}); return;}
+          if (message.command === 'openResearchSource') {
+            if (!projects.includes(message.project)) throw Error('请选择工程');
+            const url = registeredResearchUrl(history, message.project, message.url);
+            await vscode.env.openExternal(vscode.Uri.parse(url));
+            return;
+          }
           if (active) throw Error('任务运行中，请先等待或取消');
+          if(['pcb_state','pcb_prepare','pcb_artifact','pcb_generate','pcb_recheck'].includes(message.command)){
+            if(!projects.includes(message.project))throw Error('请选择工程');
+            const draft=path.join(root,'.local/pcb-designs',message.project,'circuits');
+            for(const document of vscode.workspace.textDocuments||[]){
+              const relative=path.relative(draft,document.uri.fsPath);
+              if(document.isDirty&&!relative.startsWith('..')&&!path.isAbsolute(relative)){
+                if(message.reset)throw Error('请先保存或撤销未保存的布局源码，再恢复参考');
+                if(['pcb_generate','pcb_recheck'].includes(message.command)&&!await document.save())throw Error('布局源码保存失败');
+              }
+            }
+            const payload={command:message.command,project:message.project,design_revision:message.design_revision,product_revision:message.product_revision,
+              run_id:message.run_id,key:message.key,purpose:message.purpose,reset:message.reset===true};
+            if(['pcb_generate','pcb_recheck'].includes(message.command)){activeId=crypto.randomUUID();active=true;payload.id=activeId;}
+            send(payload);return;
+          }
           if (message.command === 'importDevice') {
             if (!projects.includes(message.project)) throw Error('请选择工程');
             const chosen = await vscode.window.showOpenDialog({canSelectMany: false, filters: {'器件JSON': ['json']}, title: '选择 .chip.json 器件定义'});
@@ -182,6 +242,12 @@ exports.activate = context => {
             const url = String(message.url || '');
             if (!/^https:\/\/docs\.wokwi\.com\//.test(url)) throw Error('只允许打开官方Wokwi文档');
             await vscode.env.openExternal(vscode.Uri.parse(url));
+            return;
+          }
+          if (['followup', 'save_product', 'import_s3_evidence'].includes(message.command)) {
+            if (!projects.includes(message.project)) throw Error('请选择工程');
+            send({command: message.command, project: message.project, spec: message.spec,
+              revision: message.revision, design_revision: message.design_revision});
             return;
           }
           if (['design', 'confirm_hardware', 'confirm_wiring', 'edit_hardware', 'edit_wiring'].includes(message.command)) {

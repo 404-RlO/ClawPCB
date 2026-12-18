@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claw5 · B10 双模块布线</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1520px;padding:3vw;background:#091521;color:#e7f1ff;font:16px/1.7 "Microsoft YaHei",sans-serif}p,small{color:#b6c8dc}h1{font-size:30px;margin:.35em 0}h2{font-size:22px;margin-top:32px}strong,b,a{color:#6ce3ca}em{color:#ffd082;font-style:normal}.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:15px 0}select{padding:6px 12px;background:#192f45;color:#e7f1ff;border:1px solid #5a7a97;border-radius:6px;font:inherit}input{accent-color:#67e4cb}#panels{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}article{background:#142538;padding:14px;border-radius:10px}svg{display:block;width:100%;margin:10px 0;background:#101f30;border-radius:6px}.wrap{overflow-x:auto}table{border-collapse:collapse;background:#122437;width:100%;font-variant-numeric:tabular-nums;margin:10px 0 20px;white-space:nowrap}th,td{text-align:right;padding:8px 15px;border-bottom:1px solid #2e4256}td:first-child,th:first-child{text-align:left;color:#bdcfe3}td:nth-child(5),th:nth-child(5){background:#163a42;color:#8ff1d7}a{margin-right:16px}summary{cursor:pointer}section{border-left:3px solid #63d8c7;padding-left:16px}button{cursor:pointer;color:#c9dded;border:1px solid #4b677e;border-radius:6px;background:#152538;padding:6px 12px;font:inherit}@media(max-width:850px){#panels{grid-template-columns:1fr}body{padding:15px}td,th{padding:6px 10px}h1{font-size:25px}}
+</style>
+<small>CLAW5　/　蓝桥杯国赛 B10　/　245 版固定布局实验</small>
+<h1>LCD 与 U13 如何共享布线通道</h1>
+<section>推荐保留 <b>平衡版 T245L</b>。五线连续并行 10.38 mm，控制线平行占比从 38.70% 提高到 68.41%。摄像头数据线、SPI 分支和所有其他走线保持原位。<br><em>当前主要差距在 U17 端。LCD_CS 仍需绕到右侧，整板长斜线也增加了 3 段。</em></section>
+<div class="bar">
+<label>中间方案 <select id="pick"><option value="balanced">平衡版 T245L</option><option value="joint">协同版 J245L</option><option value="compact">紧凑版 K245L</option></select></label>
+<select id="part"><option value="5">五根控制线</option><option value="8">八线含共享 SPI</option><option value="camera">摄像头数据线</option><option value="all">整板</option></select>
+<select id="net"><option value="">显示整组</option></select>
+<select id="layer"><option value="0">双层</option><option value="1">仅顶层</option><option value="2">仅底层</option></select>
+<label><input type="checkbox" id="context"> 邻近网络</label><button id="reset">恢复默认</button></div>
+<small><span style="color:#ff7968">● 顶层</span>　<span style="color:#64bbff">● 底层</span>　<span style="color:#ffdb82">○ 过孔</span>　同一比例，选择单网可追踪右侧绕行。各图下方统计整个所选组。</small>
+<div id="panels"></div>
+<h2>01　五根独立控制线</h2>
+<p>调整 LCD_RST、LCD_BLK、LCD_CD、LCD_CS 和 U13 的 CS。平衡版的水平主干中心距为 0.99 mm，四根 LCD 控制线的竖向主干中心距为 0.41 mm。CS 在 U13 处分流。相同的器件、网络与布线规则下，仅更换这五根线的线段和过孔。</p>
+<div class="wrap" id="ctrl"></div><details><summary>逐条线长（mm）</summary><div class="wrap" id="lengths"></div></details>
+<h2>02　加上三根共享 SPI 信号线</h2>
+<p>MISO、MOSI、SCK 同时连接 U17、U13、CN11，原有分支原样保留。紧凑版会让更多底层控制线从这些顶层分支下方穿过。协同版将两条水平线移到分支尾端之外，平衡版进一步调整竖向通道和 LCD_CD 扇出。</p>
+<div class="wrap" id="module"></div>
+<h2>03　整板代价</h2>
+<div class="wrap" id="whole"></div>
+<p>从协同版换到平衡版，五线平行占比下降 0.80 个百分点，换来更少的外部投影交点和更短的投影重叠。与原版相比，整板减少 7 个转弯、2 个过孔和 1 处阶梯，横竖占比下降 0.461 个百分点。三根新增长斜线位于 LCD 线束的集体侧移处。人工组包含 96 个 GND 过孔，自动组为 20 个。</p>
+<div class="wrap" id="outside"></div>
+<p>五根控制线与八线组之外的不同层走线按中心线非平行相交计数，含端点，按网络对与位置去重。平行投影重叠按线宽、中心线间距和投影长度逐对累计。外部比较限于共用同一固定背景的自动组，四段 UART 圆弧按弦线近似，均远离控制线。人工组的其他走线不同，外部指标留空。投影数据用于可读性评估，无法验证串扰或回流质量。</p>
+<h2>04　验收与局限</h2>
+<div class="wrap" id="camera"></div>
+<p>按网名、层、坐标、线宽与孔径核对，1088 个非目标走线图元和 108 个过孔完全一致。实际重铺铜后铜面会变动。原版与人工参考的 125 个器件位置、方向、板层一致。人工组与原版从已保存工程重算指标，原版还核对了历史验收凭据。人工组未重跑本轮原生验收。</p>
+<p>三个新工程均在嘉立创专业版重建两面铺铜、保存、关闭并重开。两次原生 DRC、飞线和独立未连均为 0。CAM 识别 108 个网络，地网均连通，无缺失、短路或断路。格式检查 0 错误，保留 106 项警告。<em>原有丝印与钻孔、阻焊开窗冲突仍阻止投产，含 4 处钻孔重叠。</em>未验证 3D 装配、时序、信号完整性或实物。</p>
+<details><summary>搜索和指标定义</summary><p>第一轮 252 组候选，比较紧凑和协同两种出线方式。第二轮在协同版上搜索 126 组组合，25 组满足外部投影、组内交叉、过孔以及五线并行长度限制。只对三份入选方案执行原生检查。通道与扇出模板依赖本题几何，未测试跨题泛化。平行占比沿用摄像头评测，计算同层不同网、中心距不超过 1 mm、连续投影至少 2 mm 的平行线长占比。共同行程是相邻中心距不超过 1 mm、同层同轴、指定数量不同网络同时连续并行的最长距离。线长按走线中心线计算，过孔垂直长度另计，不用于时序合规判断。</p></details>
+<p><a href="compare.png">三组对比图</a><a href="metrics.json">指标与验收</a><a href="search.json">第一轮候选</a><a href="balance.json">平衡版筛选</a><a href="T245L-layers.png">平衡版双层铜图</a><a href="T245L-summary.json">平衡版原生记录</a></p>
+<script>
+const {m,b,labels}=@@;
+const $=id=>document.getElementById(id),keys=Object.keys(labels),nets=['LCD_BLK','LCD_RST','LCD_CD','LCD_CS','CS','MISO','MOSI','SCK'],camera=Array.from({length:8},(_,i)=>'D_DATA'+i);
+const fmt=(x,d=0)=>typeof x==='number'?x.toFixed(d):'—';
+function table(id,arr){$(''+id).innerHTML='<table><tr><th>指标</th>'+keys.map(k=>'<th>'+labels[k]+'</th>').join('')+'</tr>'+arr.map(([title,fn,d])=>'<tr><td>'+title+'</td>'+keys.map(k=>'<td>'+fmt(fn(m[k]),d)+'</td>').join('')+'</tr>').join('')+'</table>'}
+for(let [id,key] of [['ctrl','control'],['module','module']])table(id,[['平行占比 %',r=>r[key].parallel_pct,2],['五线共同行程 mm',r=>r[key].span5,2],['总线长 mm',r=>r[key].length,2],['转弯',r=>r[key].turns],['过孔',r=>r[key].vias],['组内跨层交叉',r=>r[key].crossings],['投影重叠 mm',r=>r[key].overlap_mm,2]]);
+table('lengths',nets.map(n=>[n,r=>r.module.lengths[n],3]));
+table('whole',[['横竖占比 %',r=>r.hv,3],['总线长 mm',r=>r.counts.total_mm,2],['转弯',r=>r.counts.bends],['阶梯',r=>r.stairs],['转弯间短线段',r=>r.counts.short_between_bends],['过孔',r=>r.counts.vias],['连续斜线 ≥ 3 mm',r=>r.long]]);
+table('outside',[['与组外交点',r=>r.outside?.external],['与组外重叠 mm',r=>r.outside?.external_overlap,3]]);
+table('camera',[['摄像头平行占比 %',r=>r.camera.parallel_pct,2],['摄像头转弯',r=>r.camera.turns],['摄像头过孔',r=>r.camera.vias],['摄像头内部交叉',r=>r.camera.crossings]]);
+function draw(key){
+ const board=b[key],mode=$('part').value,net=$('net').value,layer=Number($('layer').value),all=mode==='all',cam=mode==='camera';
+ const wanted=n=>net?n===net:all||((cam?camera:nets.slice(0,+mode)).includes(n));
+ const frame=all?'0 0 100 60':cam?'36 21 26 39':'30 1 33 36';
+ let a=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+frame+'" stroke-linecap="round"><g transform="translate(0,60) scale(1,-1)">'];
+ for(const [r,n,x,y,w,h,t]of board.pads)if((layer!==2||t)&&($('context').checked||wanted(n)))a.push('<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx=".085" fill="'+(wanted(n)?'#efd49a':'#37475b')+'"/>');
+ for(let focus of [false,true])for(let l of [2,1])for(let [n,k,x,y,u,v,w,arc]of board.tracks){
+ if(k!==l||(layer&&layer!==k)||wanted(n)!==focus||(!focus&&!$('context').checked))continue;
+ let line='M'+x+' '+y+'L'+u+' '+v;
+ if(arc){let rad=Math.hypot(x-u,y-v)/2/Math.sin(Math.abs(arc)*Math.PI/360);line='M'+x+' '+y+'A'+rad+' '+rad+' 0 0 '+(arc>0?1:0)+' '+u+' '+v}
+ a.push('<path d="'+line+'" fill="none" stroke="'+(focus?(k===1?'#ff7968':'#64bbff'):'#3a5066')+'" stroke-width="'+w*.0254+'"><title>'+n+'</title></path>')}
+ for(let [n,x,y,w,h]of board.vias)if(wanted(n)||$('context').checked)a.push('<circle cx="'+x+'" cy="'+y+'" r="'+(w+h)*.00635+'" stroke-width="'+(w-h)*.0127+'" stroke="'+(wanted(n)?'#ffd888':'#46647e')+'" fill="#0e1e2e"><title>'+n+'</title></circle>');
+ let r=m[key],z=cam?r.camera:mode==='5'?r.control:r.module;
+ return '<article><b>'+labels[key]+'</b>　'+(all?'横竖 '+fmt(r.hv,2):'平行 '+fmt(z.parallel_pct,2))+'%'+a.join('')+'</g></svg><small>'+(all?r.counts.bends+' 弯　'+r.counts.vias+' 孔':z.turns+' 弯　'+z.vias+' 孔　'+z.crossings+' 跨层交叉')+'</small></article>'}
+function refresh(){$('panels').innerHTML=['before',$('pick').value,'human'].map(draw).join('')}
+function options(){let v=$('part').value;$('net').innerHTML='<option value="">显示整组</option>'+(v==='all'?nets.concat(camera):v==='camera'?camera:nets.slice(0,+v)).map(n=>'<option>'+n+'</option>').join('');$('net').value='';refresh()}
+$('reset').onclick=()=>{$('part').value='5';$('pick').value='balanced';$('layer').value='0';$('context').checked=false;options()};
+$('part').onchange=options;for(let id of ['pick','net','layer','context'])$(id).onchange=refresh;options();
+</script></html>

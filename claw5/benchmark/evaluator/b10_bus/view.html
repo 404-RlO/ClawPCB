@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claw5 · 相机总线协同布线</title>
+<style>
+body{background:#f4f5ef;color:#193438;margin:3vw auto;width:94%;max-width:1530px;font:15px/1.65 "Microsoft YaHei",sans-serif}h1{font-size:clamp(24px,3vw,42px);margin:4px 0 8px}header{letter-spacing:.12em;color:#146952;font-weight:700}p{max-width:92ch}button,select{cursor:pointer;padding:6px 13px;border:1px solid #b8ccc9;border-radius:6px;color:#224c4a;background:white;font:inherit}button.on{background:#146952;color:white}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}article{border-radius:10px;overflow:hidden;background:#0c1b29;color:#fff}h3{margin:0;padding:12px 15px 0}section{color:#abdbd5;padding:4px 15px 10px;font-size:14px}svg{background:#122537;display:block;width:100%;height:clamp(375px,58vh,640px);touch-action:none;cursor:grab}svg:active{cursor:grabbing}footer{color:#506962;font-size:13px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;background:white;white-space:nowrap;text-align:right}td,th{border-bottom:1px solid #dae2da;padding:8px 11px}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}.warn{background:#fff1d9;padding:13px 16px}.key{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;color:#426263}@media(max-width:840px){main{grid-template-columns:1fr}svg{height:430px}}
+</style>
+<header>CLAW5　/　研究主线 02　·　实验 01</header>
+<h1>八根相机数据线，适合走同一条通道吗？</h1>
+<p>保持国赛 B10 参考布局和原引脚对应关系，比较三种走法。共享通道在 228 上提高了平行比例，在 211 上降低了平行比例，在 245 上未能布通。继续保留原版。</p>
+<nav><span>种子</span><button data-id="228">228</button><button data-id="211">211</button><button data-id="245">245</button><select id="layer"><option value="0">双层</option><option value="1">顶层</option><option value="2">底层</option></select><select id="signal"><option value="">八根数据线</option></select><button id="guide">显示规划通道</button><button id="reset">复位</button></nav>
+<main><article><h3>原版 · 上轮 K 组</h3><section id="sA"></section><svg id="gA"></svg></article><article><h3>协同重布 · 中间向两侧</h3><section id="sY"></section><svg id="gY"></svg></article><article><h3>协同重布 · 再加通道引导</h3><section id="sK"></section><svg id="gK"></svg></article></main>
+<div class="key"><span style="color:#c84937">● 顶层</span><span style="color:#2376b4">● 底层</span><span>◎ 过孔</span><span>滚轮缩放、拖动平移，三栏同步。仅显示 D_DATA0 至 D_DATA7，省略其他铜线和铺铜。</span></div>
+<p id="detail"></p><div class="scroll"><table><thead><tr><th>当前样本</th><th>平行占比</th><th>平行长度 mm</th><th>总线长度 mm</th><th>总线过孔</th><th>短阶梯</th><th>验证状态</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p>平行占比按同层、不同网络、中心距不超过 1 mm，且连续平行重叠至少 2 mm 的走线长度统计。每根线分别计算，同一段只计一次。短阶梯指两次反向 45° 转弯，中间线段不超过 1.2 mm。</p>
+<p class="warn">这里测量的是几何整齐度。平行距离变长也可能增加串扰。没有新增等长或阻抗约束，不能据此认定电气性能改善。原生通过仅表示重开后零飞线、零 DRC 违规且铜层连通复核通过。丝印仍阻断制造放行。</p>
+<footer>通道位置取自端点与障碍物扫描。图中有色区域为底层引导范围，槽位可绕开障碍。总线外的网络在寻路时固定，后处理仍会局部整理周围线段。</footer>
+<script>
+const data=@@DATA,results=@@RESULTS,keys=['A','Y','K'],labels=['原版','协同重布','协同重布 + 引导'],el=id=>document.getElementById(id);
+let seed='228',box=[33,-41,33,38],guide=false;
+for(let i=0;i<8;i++)el('signal').add(new Option('D_DATA'+i,'D_DATA'+i));
+function shape(parent,tag,props,title){let v=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,x]of Object.entries(props))v.setAttribute(k,x);if(title)shape(v,'title',{}).textContent=title;parent.appendChild(v);return v}
+const sync=()=>keys.forEach(k=>el('g'+k).setAttribute('viewBox',box.join(' ')));
+function draw(){
+ let signal=el('signal').value,layer=+el('layer').value,stats=el('stats');stats.replaceChildren();
+ for(const b of document.querySelectorAll('[data-id]'))b.className=b.dataset.id===seed?'on':'';
+ el('guide').className=guide?'on':'';
+ el('detail').textContent=({228:'加上通道引导后，平行比例升高，走线缩短。相对于原版，短阶梯由 0 增至 5。',211:'两种重布都偏离原有的平行主干，并增加两个过孔。',245:'只调整顺序的小组完成了重布。加入引导后，80 轮仍有 2 个网络、17 处冲突，未输出该候选工程。'})[seed];
+ for(let i=0;i<3;i++){
+ let k=keys[i],g=el('g'+k),m=results[k+seed],d=data[k+seed],r=stats.insertRow();
+ g.replaceChildren();
+ if(m.failed){el('s'+k).textContent='80 轮未收敛，保留失败记录';shape(g,'text',{x:49,y:-23,fill:'#ffcc96','font-size':1.2,'text-anchor':'middle'}).textContent='未布通';for(const v of [labels[i],'—','—','—','—','—','17 处冲突'])r.insertCell().textContent=v;continue}
+ el('s'+k).textContent=m.parallel_pct.toFixed(1)+'% 平行 · '+m.length.toFixed(1)+' mm · '+m.holes+' 过孔';
+ for(const v of [labels[i],m.parallel_pct+'%',m.covered_mm,m.length,m.holes,m.steps,m.native?'原生通过':'仅几何预检'])r.insertCell().textContent=v;
+ if(guide&&layer!==1){let [cx,lo,hi]=results['K'+seed].channel;shape(g,'rect',{x:cx-2.4,y:-hi,width:4.8,height:hi-lo,fill:'#39e0a1',opacity:.14});for(let j=0;j<8;j++)shape(g,'line',{x1:cx-2.1+.6*j,x2:cx-2.1+.6*j,y1:-hi,y2:-lo,stroke:'#82f0cd','stroke-width':.04,'stroke-dasharray':'.25 .24'})}
+ for(const focus of [false,true]){
+ for(const [n,l,x,y,u,v] of d.lines){
+ if((layer&&layer!==l)||(!signal||signal===n)!==focus)continue;
+ shape(g,'line',{x1:x,y1:-y,x2:u,y2:-v,'stroke-linecap':'round',stroke:l===1?'#ff795f':'#63b5ff','stroke-width':.2032,opacity:focus?1:.1},n+' · '+(l===1?'顶层':'底层'))}
+ for(const [n,x,y]of d.vias)if((!signal||signal===n)===focus)shape(g,'circle',{cx:x,cy:-y,r:.254,stroke:'#ffdf94',fill:'#122537','stroke-width':.127,opacity:focus?1:.1},n);
+ }
+ }
+ sync()
+}
+for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>{seed=b.dataset.id;draw()};
+el('signal').onchange=el('layer').onchange=draw;
+el('guide').onclick=()=>{guide=!guide;draw()};
+el('reset').onclick=()=>{box=[33,-41,33,38];guide=false;el('layer').value=0;el('signal').value='';draw()};
+for(const k of keys){
+ const g=el('g'+k);let p;
+ g.onwheel=e=>{e.preventDefault();let t=g.getScreenCTM(),x=(e.clientX-t.e)/t.a,y=(e.clientY-t.f)/t.d,s=e.deltaY>0?1.16:1/1.16;if(box[2]*s<3||box[2]*s>100)return;box=[x+(box[0]-x)*s,y+(box[1]-y)*s,box[2]*s,box[3]*s];sync()};
+ g.onpointerdown=e=>{p=[e.clientX,e.clientY,...box];g.setPointerCapture(e.pointerId)};
+ g.onpointermove=e=>{if(!p)return;let t=g.getScreenCTM();box[0]=p[2]-(e.clientX-p[0])/t.a;box[1]=p[3]-(e.clientY-p[1])/t.d;sync()};
+ g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>p=null
+}
+draw()
+</script></html>

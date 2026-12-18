@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CLAW5 · PCB 布局布线对照</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.56 "Microsoft YaHei",sans-serif;background:#f3f5f4;color:#172b32;margin:auto;padding:26px;max-width:1190px}h1{font-size:32px;letter-spacing:-1px;margin:6px 0}h2{font-size:21px;margin-top:38px}h3,p{margin:4px 0 10px}p{color:#496167;font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{background:white;border-radius:12px;padding:20px}svg{display:block;width:100%;height:300px;background:#071a20;border-radius:8px;margin:14px 0}.B{fill:#45a8fa}.F{fill:#ffae66}.In1,.In2{fill:#cc94ff}path{opacity:.89}nav{background:#f3f5f4;position:sticky;top:0;padding:12px 0;border-bottom:1px solid #bdcccd;z-index:2}button{color:#16666a;background:white;border:1px solid #a1bfc0;padding:8px 15px;border-radius:8px;margin-right:6px;cursor:pointer}button.on{background:#0c5962;color:white}label{font-size:14px;margin-right:10px}b{padding:4px 8px;border-radius:6px;font-size:13px;margin-right:10px}.REVIEW{background:#d8f1e4;color:#176449}.BLOCK{background:#ffded6;color:#912805}code{color:#a13a2d}.tag{font-weight:bold;color:#16666a}.hideF .F,.hideB .B,.hideI .In1,.hideI .In2{display:none}
+@media(max-width:750px){.pair{display:block}article{margin-bottom:10px}svg{height:230px}body{padding:14px}h1{font-size:24px}}
+</style>
+<header><div class="tag">CLAW5　/　PCB BENCHMARK　·　2026.12</div>
+<h1>同一电路，两种布局策略</h1>
+<p>从嘉立创第十六届蓝桥杯练习工程拆出的 6 道题。两侧统一使用 Freerouting。Codex 给出一个布局和两个器件旋转变体，搜索组使用三个随机种子。序号仅用于切换查看。用时不含模型生成和 Gerber 复核。</p>
+<p>图形从实测 Gerber 的铜层和钻孔重绘。橙色为顶层，蓝色为底层，紫色为内层。未显示丝印和阻焊。待复核表示通过当前布通、规则与铜连通初筛，仍需人工检查。练习板没有完成铺地、丝印和完整电气验收。</p></header>
+<nav><button class="on" onclick="show(1)">第 1 组</button><button onclick="show(2)">第 2 组</button><button onclick="show(3)">第 3 组</button>
+<label><input type="checkbox" checked onchange="document.body.classList.toggle('hideF',!this.checked)">顶层</label><label><input type="checkbox" checked onchange="document.body.classList.toggle('hideB',!this.checked)">底层</label><label><input type="checkbox" checked onchange="document.body.classList.toggle('hideI',!this.checked)">内层</label></nav>
+<!--BOARDS-->
+<script>function show(i){document.querySelectorAll('[data-run]').forEach(e=>e.hidden=Number(e.dataset.run)!==i);document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j+1===i))}show(1)</script></html>

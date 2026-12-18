@@ -5,6 +5,10 @@ import json
 from pathlib import Path
 import re
 import urllib.request
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from claw2.platformio import PROFILES, profile
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = "https://raw.githubusercontent.com/wokwi/wokwi-docs/main/docs/"
@@ -51,6 +55,48 @@ def attributes(markdown):
             elif started:
                 break
     return sorted(set(names))
+
+
+def apply_build_profiles(items, read=fetch):
+    """Attach build profiles and exact pins, including ranges omitted by tables."""
+    for item in items:
+        if item["id"] not in PROFILES:
+            continue
+        part = item["id"]
+        build = profile(part)
+        if part.startswith("board-") and not part.startswith("board-esp32"):
+            url = "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/" + part[6:] + "/board.json"
+            raw = re.sub(r'("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*.*?\*/', lambda m: m.group(1) or "", read(url), flags=re.S)
+            raw = re.sub(r'("(?:\\.|[^"\\])*")|,\s*([}\]])', lambda m: m.group(1) or m.group(2), raw)
+            definition = json.loads(raw)
+            item["pin_map"] = {pin: info.get("target", "") for pin, info in definition["pins"].items()}
+            item["pins"] = list(item["pin_map"])
+            item["pin_source"] = url
+        elif part in {"wokwi-arduino-uno", "wokwi-arduino-nano", "wokwi-arduino-mega"}:
+            mega, nano = part.endswith("mega"), part.endswith("nano")
+            digital, analog = (54, 16) if mega else (14, 8 if nano else 6)
+            pins = [str(i) for i in range(digital)] + ["A" + str(i) for i in range(analog)]
+            pins += ["GND." + str(i) for i in range(1, 6 if mega else 3 if nano else 4)] + ["VIN", "5V"]
+            if mega:
+                pins += ["5V.1", "5V.2"]
+            item["pins"] = pins
+            item["pin_map"] = {p: "GPIO" + p if p.isdigit() else "GND" if p.startswith("GND") else
+                               "power(5)" if p in {"VIN", "5V", "5V.1", "5V.2"} else p for p in pins}
+            item["pin_source"] = item["docs"]
+        elif part == "wokwi-attiny85":
+            item["pins"] = ["PB" + str(i) for i in range(6)] + ["GND", "VCC"]
+            item["pin_map"] = {p: "GPIO" + p[2:] if p.startswith("PB") else "power(5)" if p == "VCC" else p for p in item["pins"]}
+            item["pin_source"] = item["docs"]
+        elif part == "wokwi-pi-pico":
+            pins = ["GP" + str(i) for i in list(range(23)) + [26, 27, 28]]
+            pins += ["GND." + str(i) for i in range(1, 9)] + ["VSYS", "VBUS", "3V3", "TP4", "TP5"]
+            item["pins"] = pins
+            item["pin_map"] = {p: "GPIO" + p[2:] if p.startswith("GP") else "GND" if p.startswith("GND") else
+                               "power(3.3)" if p == "3V3" else "power(5)" if p in {"VSYS", "VBUS"} else
+                               "GPIO23" if p == "TP4" else "GPIO25" for p in pins}
+            item["pin_source"] = item["docs"]
+        item.update(target=build["target"], build_backend="platformio", build=build, status="adapter_available")
+    return items
 
 
 def main():
@@ -101,6 +147,7 @@ def main():
             item["pins"] = known[item["id"]]
             item["status"] = "pins_known"
     output = ROOT / "configs/hardware_catalog.json"
+    apply_build_profiles(items)
     output.write_text(json.dumps({"version": 1, "checked_on": date.today().isoformat(),
         "source": "https://docs.wokwi.com/getting-started/supported-hardware", "items": items,
         "refresh_errors": errors}, ensure_ascii=False, indent=2) + "\n", "utf-8")

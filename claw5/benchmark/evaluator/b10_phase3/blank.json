@@ -1,0 +1,12 @@
+{
+  "pos9.json": "605d4845d3e08d0f974f57a9453186a096b0754eaf546b41eb9553ba3aa38b79",
+  "poses.json": "ee7d3b6fbe17376d7cd19a84164a550547f64c3eb8895c23d93835dbde449ca5",
+  "H-labels.json": "605d4845d3e08d0f974f57a9453186a096b0754eaf546b41eb9553ba3aa38b79",
+  "D-template-cam/Drill_NPTH_Through.DRL": "f115d054ca81acee6025b0914e3d0c4760bb1faac6af06571fcf434f0ebce99f",
+  "D-template-cam/Drill_PTH_Through.DRL": "9f8f8b0091c8f2bbb3971a2f96d350e287becf62bbbb560f8793ca9ef47c6904",
+  "D-template-cam/Gerber_BoardOutlineLayer.GKO": "edce70337409cf766610985cc052ed6cd264aa5af72a620b963395430f4440da",
+  "D-template-cam/Gerber_TopSilkscreenLayer.GTO": "1b28922104a373f8916d42a4463454066fc008d020fbb599635e8ce0249af402",
+  "D-template-cam/Gerber_TopSolderMaskLayer.GTS": "2e174a30a3bebc950d688069d4c15bb44487f73ad9099cee2f18860214f7ff22",
+  "Blank/LQ14F-B10.eprj3": "7c75a40236fb66c5ea4a8ec00d92dfa5e9b462c2200a49764592a3dc3155a290",
+  "Blank/pcb/PCB.epcb2": "f9d2f7a946fed4e6c4109b0ffba3559e17c9c3c960f759aa851485492888d55e"
+}

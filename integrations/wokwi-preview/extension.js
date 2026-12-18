@@ -32,7 +32,7 @@ async function handleUri(uri) {
     statusPath = path.join(directory, 'status.json');
     stage = 'validate_request';
     const job = JSON.parse(await fs.readFile(request, 'utf8'));
-    if (job.version !== 1 || !path.isAbsolute(job.project_dir || '')) throw Error('Invalid preview request');
+    if (![1, 2].includes(job.version) || !path.isAbsolute(job.project_dir || '')) throw Error('Invalid preview request');
     const project = await fs.realpath(job.project_dir);
     stage = 'workspace';
     if (!(vscode.workspace.workspaceFolders || []).some(f => same(f.uri.fsPath, project))) {
@@ -54,7 +54,19 @@ async function handleUri(uri) {
     }
     stage = 'verify_hashes';
     if (!job.hashes || !job.hashes['diagram.json'] || !job.hashes['wokwi.toml'] ||
-        !job.hashes['build/flasher_args.json'] || Object.keys(job.hashes).length > 1000) throw Error('Missing verified inputs');
+        Object.keys(job.hashes).length > 1000) throw Error('Missing verified inputs');
+    if (job.version === 1) {
+      if (!job.hashes['build/flasher_args.json']) throw Error('Missing historical firmware input');
+    } else {
+      const config = await fs.readFile(path.join(project, 'wokwi.toml'), 'utf8');
+      for (const key of ['firmware', 'elf']) {
+        const name = job.outputs?.[key];
+        if (typeof name !== 'string' || !/^\.pio\/build\/claw\/firmware(?:\.merged)?\.(?:bin|hex|uf2|elf)$/.test(name) ||
+            !job.hashes[name]) throw Error('Missing verified PlatformIO output');
+        const match = config.match(new RegExp('^' + key + '\\s*=\\s*["\x27]([^"\x27]+)["\x27]\\s*$', 'm'));
+        if (!match || match[1] !== name) throw Error('Wokwi output does not match verified firmware');
+      }
+    }
     for (const [relative, expected] of Object.entries(job.hashes)) {
       if (path.isAbsolute(relative) || !/^[a-f0-9]{64}$/.test(expected)) throw Error('Invalid input hash');
       const candidate = path.resolve(project, relative);

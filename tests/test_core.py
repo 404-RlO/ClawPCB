@@ -144,11 +144,12 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
             polluted = {"MSYSTEM": "polluted", "PYTHONHOME": "wrong", "PYTHONPATH": "wrong", "VIRTUAL_ENV": "wrong",
                         "IDF_PATH": "wrong", "VSCODE_TEST": "wrong", "PATH": "C:/claw2-unwanted-path"}
             with patch.dict(os.environ, polluted), patch("claw2.firmware.run_process", new_callable=AsyncMock,
-                    return_value={"exit_code": 0, "tail": []}) as process:
+                    return_value={"exit_code": 0, "tail": ["PlatformIO Core, version 6.2.0"]}) as process:
                 env = await firmware.prepare_environment()
             for key in ("MSYSTEM", "PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV", "VSCODE_TEST"):
                 self.assertNotIn(key, env)
-            self.assertNotEqual(env["IDF_PATH"], "wrong")
+            self.assertNotIn("IDF_PATH", env)
+            self.assertIn("PLATFORMIO_CORE_DIR", env)
             if os.name == "nt":
                 self.assertNotIn("claw2-unwanted-path", env["PATH"])
             self.assertEqual(process.await_args.kwargs["timeout"], 30)

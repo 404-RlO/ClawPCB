@@ -1,0 +1,4 @@
+interface:
+  display_name: "PCB 佈局與佈線"
+  short_description: "比較 PCB 佈局候選、規劃關鍵網路與回流，核對重開後的飛線及製造證據"
+  default_prompt: "使用 $pcb-layout-routing 審查目前板子的佈局和佈線，列出優先修正項目與驗證依據。"

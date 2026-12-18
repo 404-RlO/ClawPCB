@@ -1,6 +1,6 @@
 ---
 name: hardware-workflow
-description: Use when the user wants to develop an embedded project from requirements through hardware selection, confirmed pin wiring, firmware generation, ESP-IDF build, and official Wokwi simulation using the local Hardware-CLAW platform.
+description: Use when the user wants to develop an embedded project from requirements through hardware selection, confirmed pin wiring, firmware generation, PlatformIO build, and official Wokwi simulation using the local Hardware-CLAW platform.
 ---
 
 # Hardware-CLAW workflow
@@ -66,10 +66,12 @@ plugin reload/setup; never switch to desktop automation to work around it.
    board settings and custom definitions remain protected. Do not edit them via
    another tool. Preserve behavior thresholds and timing in the confirmed
    requirement; explicitly compare the resulting code against those values.
-7. For code written directly through file tools, start `task="build"`. ESP-IDF
-   uses MINIMAL_BUILD: declare the actual component PRIV_REQUIRES in
-   main/CMakeLists.txt (e.g. esp_driver_gpio or esp_driver_ledc). Keep existing
-   build output and shared ccache; do not fullclean to solve ordinary changes.
+7. For code written directly through file tools, start `task="build"`. All boards
+   compile through PlatformIO. ESP32 keeps the espidf framework and main/ sources
+   with explicit component PRIV_REQUIRES. AVR/STM32/Pico use Arduino framework,
+   src/main.cpp and setup/loop. The confirmed board selects the framework.
+   Declare pinned registry libraries in claw-libraries.ini; never override the
+   locked platformio.ini or managed build hook. Preserve incremental build output.
 8. `claw_start` returns immediately with job_id. Use `claw_job` with up to
    20 seconds wait, report meaningful progress, and poll again while running.
    Use cancel=true only when the user cancels. Do not automatically retry failed

@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Read-only model capability sidecar",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "models": {
+            "type": "object",
+            "properties": {
+              "firmware": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "builtin",
+                      "proxy",
+                      "file",
+                      "missing",
+                      "unknown",
+                      "not_applicable"
+                    ]
+                  },
+                  "engine": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "fidelity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  },
+                  "asset": {
+                    "type": "object",
+                    "properties": {
+                      "workspace": {
+                        "enum": [
+                          "claw2",
+                          "claw3"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "workspace",
+                      "path",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "proxy_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+                  },
+                  "pin_mapping": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "engine",
+                  "fidelity",
+                  "conditions"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "file"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "asset"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "proxy"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "proxy_id"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "analog": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "builtin",
+                      "proxy",
+                      "file",
+                      "missing",
+                      "unknown",
+                      "not_applicable"
+                    ]
+                  },
+                  "engine": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "fidelity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  },
+                  "asset": {
+                    "type": "object",
+                    "properties": {
+                      "workspace": {
+                        "enum": [
+                          "claw2",
+                          "claw3"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "workspace",
+                      "path",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "proxy_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+                  },
+                  "pin_mapping": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "engine",
+                  "fidelity",
+                  "conditions"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "file"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "asset"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "proxy"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "proxy_id"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "physical": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "builtin",
+                      "proxy",
+                      "file",
+                      "missing",
+                      "unknown",
+                      "not_applicable"
+                    ]
+                  },
+                  "engine": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "fidelity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  },
+                  "asset": {
+                    "type": "object",
+                    "properties": {
+                      "workspace": {
+                        "enum": [
+                          "claw2",
+                          "claw3"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "workspace",
+                      "path",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "proxy_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+                  },
+                  "pin_mapping": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "engine",
+                  "fidelity",
+                  "conditions"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "file"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "asset"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "proxy"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "proxy_id"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "models",
+          "references"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "components"
+  ],
+  "additionalProperties": false
+}

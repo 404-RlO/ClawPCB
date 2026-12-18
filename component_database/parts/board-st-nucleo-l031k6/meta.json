@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "board-st-nucleo-l031k6",
+  "name": "STM32L031",
+  "kind": "board",
+  "category": "Microcontrollers",
+  "aliases": [],
+  "identity": {
+    "form_factor": "development_board",
+    "manufacturer": null,
+    "mpn": null,
+    "notes": "目录模型类型；未等同于具体裸芯片或模块料号。"
+  },
+  "status": "catalogued",
+  "source_ids": [
+    "wokwi-docs",
+    "wokwi-boards"
+  ],
+  "references": [
+    "https://docs.wokwi.com/parts/board-st-nucleo-l031k6",
+    "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/st-nucleo-l031k6/board.json"
+  ],
+  "provenance": {
+    "origin": "existing_catalog_snapshot",
+    "snapshot_path": "configs/hardware_catalog.json",
+    "snapshot_sha256": "65aca154ddec3f30f8d1c8e6d07b20043bfd3fcfcb2f661da8b6f9ac25f91079",
+    "snapshot_checked_on": "2026-10-27",
+    "imported_on": "2026-10-30",
+    "upstream_revision": null,
+    "note": "原快照没有固定上游提交；sources.json的当前版本不能追认成这些字段的来源版本。"
+  },
+  "license": {
+    "spdx": null,
+    "status": "needs_review",
+    "note": "仅导入项目现有公开元数据；未复制上游模型二进制，未推定资产许可证。"
+  },
+  "electrical": {
+    "supply_voltage": null,
+    "logic_voltage": null,
+    "interfaces": [],
+    "notes": "未提取或复核电压、上拉、驱动能力及协议约束。"
+  },
+  "definition": {
+    "id": "board-st-nucleo-l031k6",
+    "name": "STM32L031",
+    "category": "Microcontrollers",
+    "kind": "board",
+    "pins": [
+      "D1",
+      "D0",
+      "RST.1",
+      "GND.1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "VIN",
+      "GND.2",
+      "RST.2",
+      "5V",
+      "A7",
+      "A6",
+      "A5",
+      "A4",
+      "A3",
+      "A2",
+      "A1",
+      "A0",
+      "REF",
+      "3V3",
+      "D13",
+      "VCP_TX",
+      "VCP_RX"
+    ],
+    "attributes": [],
+    "pin_map": {
+      "D1": "PA9",
+      "D0": "PA10",
+      "RST.1": "NRST",
+      "GND.1": "GND",
+      "D2": "PA12",
+      "D3": "PB0",
+      "D4": "PB7",
+      "D5": "PB6",
+      "D6": "PB1",
+      "D7": "PF0",
+      "D8": "PF1",
+      "D9": "PA8",
+      "D10": "PA11",
+      "D11": "PB5",
+      "D12": "PB4",
+      "VIN": "power(5)",
+      "GND.2": "GND",
+      "RST.2": "NRST",
+      "5V": "power(5)",
+      "A7": "PA2",
+      "A6": "PA7",
+      "A5": "PA6",
+      "A4": "PA5",
+      "A3": "PA4",
+      "A2": "PA3",
+      "A1": "PA1",
+      "A0": "PA0",
+      "REF": "AREF",
+      "3V3": "power(3.3)",
+      "D13": "PB3",
+      "VCP_TX": "PA2",
+      "VCP_RX": "PA15"
+    },
+    "source": "official_wokwi",
+    "simulator": "builtin",
+    "docs": "https://docs.wokwi.com/parts/board-st-nucleo-l031k6",
+    "target": "stm32l031k6",
+    "build_backend": "platformio",
+    "status": "adapter_available",
+    "pin_source": "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/st-nucleo-l031k6/board.json",
+    "build": {
+      "platform": "platformio/ststm32@20.0.0",
+      "board": "nucleo_l031k6",
+      "framework": "arduino",
+      "target": "stm32l031k6",
+      "extension": "bin",
+      "options": {}
+    }
+  },
+  "assets": {
+    "kind": "wokwi_builtin",
+    "wokwi_type": "board-st-nucleo-l031k6",
+    "files": []
+  },
+  "verification": {
+    "pin_definition": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/parts/board-st-nucleo-l031k6",
+        "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/st-nucleo-l031k6/board.json"
+      ]
+    },
+    "electrical": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "model": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/parts/board-st-nucleo-l031k6"
+      ]
+    },
+    "build": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "simulation": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "physical": {
+      "state": "not_checked",
+      "evidence": []
+    }
+  },
+  "notes": []
+}

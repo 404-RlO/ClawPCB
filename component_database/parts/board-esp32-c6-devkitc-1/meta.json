@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "id": "board-esp32-c6-devkitc-1",
+  "name": "ESP32-C6 DevKitC-1",
+  "kind": "board",
+  "category": "Microcontrollers",
+  "aliases": [],
+  "identity": {
+    "form_factor": "development_board",
+    "manufacturer": null,
+    "mpn": null,
+    "notes": "目录模型类型；未等同于具体裸芯片或模块料号。"
+  },
+  "status": "catalogued",
+  "source_ids": [
+    "wokwi-docs",
+    "wokwi-boards"
+  ],
+  "references": [
+    "https://docs.wokwi.com/guides/esp32",
+    "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-c6-devkitc-1/board.json"
+  ],
+  "provenance": {
+    "origin": "existing_catalog_snapshot",
+    "snapshot_path": "configs/hardware_catalog.json",
+    "snapshot_sha256": "65aca154ddec3f30f8d1c8e6d07b20043bfd3fcfcb2f661da8b6f9ac25f91079",
+    "snapshot_checked_on": "2026-10-27",
+    "imported_on": "2026-10-30",
+    "upstream_revision": null,
+    "note": "原快照没有固定上游提交；sources.json的当前版本不能追认成这些字段的来源版本。"
+  },
+  "license": {
+    "spdx": null,
+    "status": "needs_review",
+    "note": "仅导入项目现有公开元数据；未复制上游模型二进制，未推定资产许可证。"
+  },
+  "electrical": {
+    "supply_voltage": null,
+    "logic_voltage": null,
+    "interfaces": [],
+    "notes": "未提取或复核电压、上拉、驱动能力及协议约束。"
+  },
+  "definition": {
+    "id": "board-esp32-c6-devkitc-1",
+    "name": "ESP32-C6 DevKitC-1",
+    "kind": "board",
+    "category": "Microcontrollers",
+    "pins": [
+      "3V3",
+      "RST",
+      "4",
+      "5",
+      "6",
+      "7",
+      "0",
+      "1",
+      "8",
+      "10",
+      "11",
+      "2",
+      "3",
+      "5V",
+      "GND.1",
+      "NC0",
+      "NC1",
+      "GND.2",
+      "12",
+      "13",
+      "GND.3",
+      "9",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "15",
+      "RX",
+      "TX",
+      "GND.4"
+    ],
+    "pin_map": {
+      "3V3": "power(3.3)",
+      "RST": "CHIP_PU",
+      "4": "GPIO4",
+      "5": "GPIO5",
+      "6": "GPIO6",
+      "7": "GPIO7",
+      "0": "GPIO0",
+      "1": "GPIO1",
+      "8": "GPIO8",
+      "10": "GPIO10",
+      "11": "GPIO11",
+      "2": "GPIO2",
+      "3": "GPIO3",
+      "5V": "power(5)",
+      "GND.1": "GND",
+      "NC0": "",
+      "NC1": "",
+      "GND.2": "GND",
+      "12": "GPIO12",
+      "13": "GPIO13",
+      "GND.3": "GND",
+      "9": "GPIO9",
+      "18": "GPIO18",
+      "19": "GPIO19",
+      "20": "GPIO20",
+      "21": "GPIO21",
+      "22": "GPIO22",
+      "23": "GPIO23",
+      "15": "GPIO15",
+      "RX": "GPIO17",
+      "TX": "GPIO16",
+      "GND.4": "GND"
+    },
+    "target": "esp32c6",
+    "build_backend": "platformio",
+    "source": "official_wokwi",
+    "simulator": "builtin",
+    "status": "adapter_available",
+    "docs": "https://docs.wokwi.com/guides/esp32",
+    "pin_source": "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-c6-devkitc-1/board.json",
+    "build": {
+      "platform": "platformio/espressif32@8.0.0",
+      "board": "esp32-c6-devkitc-1",
+      "framework": "espidf",
+      "target": "esp32c6",
+      "extension": "bin",
+      "options": {}
+    }
+  },
+  "assets": {
+    "kind": "wokwi_builtin",
+    "wokwi_type": "board-esp32-c6-devkitc-1",
+    "files": []
+  },
+  "verification": {
+    "pin_definition": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32",
+        "https://raw.githubusercontent.com/wokwi/wokwi-boards/main/boards/esp32-c6-devkitc-1/board.json"
+      ]
+    },
+    "electrical": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "model": {
+      "state": "recorded",
+      "evidence": [
+        "https://docs.wokwi.com/guides/esp32"
+      ]
+    },
+    "build": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "simulation": {
+      "state": "not_checked",
+      "evidence": []
+    },
+    "physical": {
+      "state": "not_checked",
+      "evidence": []
+    }
+  },
+  "notes": []
+}

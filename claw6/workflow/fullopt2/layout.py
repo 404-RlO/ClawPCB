@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib,json,math,re,runpy,sys,itertools
 from learn import D,ROOT,load,save,sha,need
+from global_skill import circuit
 DRAW=D.parent/'fullopt1/draw.py'
 CHECKS=('assembly','critical','power','return','decoupling','routing')
 def texts(obj,keys):
@@ -60,6 +61,7 @@ def name(n):
  need(isinstance(n,str) and re.fullmatch('[a-z][a-z0-9_-]{0,23}',n),'invalid option name')
  return Path('layout')/n
 def preview(t,s,n):
+ if t.get("version"):circuit(Path.cwd(),t,s)
  need(not Path('selected.json').exists(),'already selected')
  need(not n in ('lead','a','b','c','d','decision','strategy','best','selected','optimize','public'),'use another name')
  d=name(n);c=load(Path(n+'.json'));validate(t,s,c)
@@ -124,7 +126,9 @@ def checkcase(path):
  prev=Path.cwd()
  try:
   os.chdir(path)
-  v=selection(load(Path('input/task.json')),load(Path('strategy.json')))
+  t=load(Path('input/task.json'));s=load(Path('strategy.json'))
+  if t.get("version"):circuit(Path.cwd(),t,s)
+  v=selection(t,s)
   need(v==load(Path('selected.json')),'decision changed')
   check_positions(v['place'],[load(f) for f in Path('R0/modules').glob('*.json')],True)
  finally:os.chdir(prev)

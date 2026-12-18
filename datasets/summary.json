@@ -1,0 +1,14 @@
+{
+  "problem_ids": 296,
+  "claw5_ids": 189,
+  "claw6_ids": 181,
+  "development": {
+    "claw5": 145,
+    "claw6": 59,
+    "common": 21,
+    "union": 183
+  },
+  "diagnostic_only": 69,
+  "held_out": 42,
+  "practice": 2
+}

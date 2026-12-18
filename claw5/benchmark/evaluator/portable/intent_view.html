@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claw5 · 逐板设计决策实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3f4;color:#122e3b;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1550px;margin:auto;padding:24px 3% 60px}header,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:19px}h3{font-size:16px}header{border-bottom:1px solid #c6d2d8;padding-bottom:15px}
+small,.dim{color:#536d77;font-size:13px}a{color:#00665e}select,button{border:1px solid #b7c9cd;border-radius:6px;color:inherit;background:white;padding:8px;font:inherit;max-width:100%;cursor:pointer}button:hover,select:hover{border-color:#008f7c}
+.tools{justify-content:flex-start;margin:16px 0 9px}.card{border-radius:10px;background:white;border:1px solid #dbe4e7;padding:14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}canvas{width:100%;height:clamp(300px,40vw,550px);background:#0c1d28;border-radius:6px;margin-top:10px;touch-action:none;cursor:grab}
+.tag{font:600 12px/1.5 Consolas,monospace;color:#087269;letter-spacing:1.6px}.metric{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:6px}#sum{padding:12px 16px;background:#122e3b;color:white;border-radius:8px;margin-bottom:14px}
+#notes{margin-top:12px}#notes p{margin-top:6px;overflow-wrap:anywhere}.bad{color:#923c24}.good{color:#067163}.scroll{overflow:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #e1ebec}td:first-child,th:first-child{text-align:left}tr[data-i]{cursor:pointer}tr[data-i]:hover,tr.on{background:#e2f4f0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}h1{font-size:21px}.card{padding:10px}}select{font-size:14px}
+</style>
+<main>
+<header><div><div class="tag">CLAW5  /  DECISION STUDY</div><h1>AI 对布局布线的实际影响</h1></div><div><a href="summary.json">完整数据</a>　<a href="policy.json">冻结预算</a></div></header>
+<div class="tools"><select id="mode" aria-label="对照组"><option value="DC">只看 AI · 同开布线预测</option><option value="AB">只看 AI · 同关布线预测</option><option value="AC">原流程与 AI + 预测</option><option value="AD">只看预测 · 无 AI</option><option value="BC">只看预测 · 有 AI</option></select>
+<select id="board" aria-label="板卡"></select><select id="layer" aria-label="图层"><option value="-1">双层</option><option value="0">顶层</option><option value="1">底层</option></select>
+<select id="focus" aria-label="聚焦网络"><option>全部走线</option></select><button id="reset">还原视图</button></div>
+<div id="sum"></div><div class="row"><h2 id="title"></h2><small>同步缩放与拖动　<span style="color:#a94226">● 顶层</span>　<span style="color:#126fba">● 底层</span>　◎ 过孔　仅绘制已复核的焊盘和走线，铺铜另查 CAM</small></div>
+<div class="grid"><section class="card" id="left"></section><section class="card" id="right"></section></div>
+<div class="card" id="notes"></div>
+<div class="card scroll"><h2>逐板变化</h2><p class="dim">选择任意一行查看原板。负数表示右侧减少，目标网络按 AI 预先标注的整网统计。失败板不填零。</p><table><thead><tr><th>板号</th><th>左侧 mm</th><th>右侧 mm</th><th>线长 Δ mm</th><th>折点 Δ</th><th>过孔 Δ</th><th>短段 Δ</th><th>警告 Δ</th><th>目标网 Δ mm</th><th>严格比较</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="dim" style="margin-top:14px">A 原算法　B AI 方案　C AI 方案及预测　D 仅预测。使用相同空板、种子及一次全板搜索预算。AI 方案由 Codex 在会话中逐板制定，时间不含方案编写。仅开发集。未验收 3D 装配、阻抗或实物。所有输出均未获生产放行。</p>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), el=(tag,text,host,cls='')=>{let n=document.createElement(tag);n.textContent=text;n.className=cls;host.append(n);return n},
+labels={A:'原算法',B:'AI 方案',C:'AI 方案 + 预测',D:'仅预测'}, boards=Object.keys(data.results), mm=n=>n.toFixed(2),
+format=v=>(v>0?'+':'')+(Number.isInteger(v)?v:mm(v)), board=$('board'),mode=$('mode'),focus=$('focus');
+let zoom=1,ox=0,oy=0,drag,panels=[],bbox;
+for(const b of boards)el('option',b+' · '+data.results[b].title,board).value=b;
+board.value=boards.find(b=>data.results[b].runs.C.verified && data.results[b].runs.D.verified)||boards[0];
+function render(){
+ const k=mode.value, b=board.value, row=data.results[b], t=data.totals[k], pair=row.comparisons[k], a=row.runs[k[0]],z=row.runs[k[1]];
+ $('title').textContent=b+' · '+row.title;
+ $('sum').textContent='完整复核 '+data.totals[k[0]].verified+'/'+t.total+' → '+data.totals[k[1]].verified+'/'+t.total+'　｜　'+t.pairs+' 块可配对'+(t.pairs?'　｜　总线长 '+format(+t.delta_mm_pct.toFixed(2))+'%　｜　折点 '+t.totals.bends.join(' → ')+'　｜　过孔 '+t.totals.vias.join(' → ')+'　｜　严格可替换 '+t.strict:'');
+ focus.replaceChildren();el('option','全部走线',focus).value='';el('option','全部 AI 目标网络',focus).value='*';
+ row.plan.modules.forEach((m,i)=>el('option','组 '+(i+1)+' · '+m.nets.join(' / ').slice(0,36),focus).value=String(i));
+ panels=[];bbox=null;
+ for(const [j,s] of Array.from(k).entries()){
+  let host=$(j?'right':'left'),r=row.runs[s];host.replaceChildren();
+  let bar=el('div','',host,'row');el('h3',s+'　'+labels[s],bar);
+  if(!r.verified){el('p','未通过复核',host,'metric bad');el('p',r.reason,host);continue}
+  let link=el('a','打开工程文件',bar);link.href=r.project;
+  let f=r.summary;el('p',mm(f.mm)+' mm　'+f.bends+' 折点　'+f.vias+' 过孔　'+f.short+' 短段',host,'metric');
+  el('p',f.warnings+' 警告 · '+r.scope.bridges+' 次补线 · '+r.seconds.toFixed(1)+' s · 0 错误 · 0 飞线',host,'dim');
+  let cv=el('canvas','',host);panels.push([cv,r.view]);
+  cv.onwheel=e=>{e.preventDefault();const rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left-rect.width/2)/rect.width,y=(e.clientY-rect.top-rect.height/2)/rect.width;
+   const old=zoom;zoom=Math.max(1,Math.min(18,zoom*Math.exp(-e.deltaY*.0018)));ox=x-(x-ox)*zoom/old;oy=y-(y-oy)*zoom/old;if(zoom===1)ox=oy=0;draw()};
+  cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,ox,oy];cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(drag){ox=drag[2]+(e.clientX-drag[0])/cv.clientWidth;oy=drag[3]+(e.clientY-drag[1])/cv.clientWidth;draw()}};
+  cv.onpointerup=cv.onpointercancel=()=>drag=null;
+  const pts=r.view.outline.flat(2),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);bbox=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+ }
+ const rows=$('rows');rows.replaceChildren();
+ for(const name of boards){const v=data.results[name],g=v.comparisons[k],tr=el('tr','',rows,name===b?'on':'');tr.dataset.i=name;tr.onclick=()=>{board.value=name;render()};
+ el('td',name,tr);for(const s of k)el('td',v.runs[s].verified?mm(v.runs[s].summary.mm):'—',tr);
+ for(const n of ['mm','bends','vias','short','warnings','target']){let x=g.delta?(n==='target'?g.target_delta_mm:g.delta[n]):null;el('td',x===null?'—':format(x),tr,x<-.005?'good':x>.005?'bad':'')}
+ el('td',g.status==='RETAIN'?'保留左侧':g.status==='BLOCK'?'缺少有效配对':'待人工审查',tr)}
+ home();notes();
+}
+function notes(){const b=board.value,row=data.results[b],k=mode.value,p=row.comparisons[k],host=$('notes');host.replaceChildren();
+ let head=el('div','',host,'row');el('h3','设计意图与核验',head);el('a','查看逐板方案',head).href='plans/'+b+'.json';
+ el('p',row.risk,host);
+ if(p.delta){let g=p.ground['0.05'];el('p','位置或角度有变化的器件 '+p.moved.length+' 个 · 首轮布线顺序'+(p.changed_first_order?'已改变':'相同')+' · 出线退步 '+p.ports.exits+' 处 · 落点退步 '+p.ports.landings+' 处',host);
+ if(g)el('p',(g.plane?'主地铜路径':'仅地端代理指标')+' P90　'+g.p90.map(mm).join(' → ')+' mm　·　退步地脚 '+g.regressed.length+' 个（0.05 mm 网格）',host);
+ el('p','未达项　'+(p.failed.join(' · ')||'无，仍需人工复核'),host,'dim')}
+ row.plan.modules.forEach((m,i)=>{if(focus.value && focus.value!=='*' && focus.value!=i)return;
+ let info=[...k].map(s=>row.runs[s].verified?mm(row.runs[s].modules[i].mm):'—');
+ el('p','组 '+(i+1)+'　'+m.refs.join(' / ')+'　·　'+info.join(' → ')+' mm　'+m.why,host)})}
+function home(){zoom=1;ox=oy=0;draw()}
+function draw(){
+ const idx=focus.value,m=data.results[board.value].plan.modules,targets=new Set((idx==='*'?m:idx?[m[+idx]]:[]).flatMap(x=>x.nets));
+ for(const [cv,d] of panels){
+ const w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;cv.width=w*r;cv.height=h*r;
+ let c=cv.getContext('2d'),[x,y,X,Y]=bbox,s=.91*Math.min(w/(X-x),h/(Y-y))*zoom;
+ c.scale(r,r);c.translate(w/2+ox*w,h/2+oy*w);c.scale(s,s);c.translate(-(x+X)/2,-(y+Y)/2);
+ const path=polys=>{c.beginPath();for(const poly of polys)for(const ring of poly){ring.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath()}};
+ path(d.outline);c.fillStyle='#132e3d';c.fill('evenodd');c.strokeStyle='#8299a0';c.lineWidth=1/s;c.stroke();
+ const layer=+$('layer').value;
+ for(const [n,l,polys] of d.pads){if(layer>=0&&!l.includes(layer))continue;path(polys);c.fillStyle='#927855';c.globalAlpha=idx&&!targets.has(n)?.34:.95;c.fill('evenodd')}
+ c.lineCap='round';
+ for(const pass of [false,true])for(const [n,a,b,u,v,l,t] of d.lines){if(layer>=0&&l!==layer||targets.has(n)!==pass)continue;
+ c.globalAlpha=idx&&!pass?.17:.96;c.strokeStyle=pass?'#8df8c3':l?'#6eb9ff':'#ff9679';c.lineWidth=t;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
+ for(const [n,a,b,w,h] of d.vias){c.globalAlpha=idx&&!targets.has(n)?.22:1;for(const [radius,fill] of [[w/2,'#f7d889'],[h/2,'#0b1d27']]){c.fillStyle=fill;c.beginPath();c.arc(a,b,radius,0,Math.PI*2);c.fill()}}
+ c.globalAlpha=1;
+ }}
+$('reset').onclick=home;board.onchange=mode.onchange=render;$('layer').onchange=draw;focus.onchange=()=>{draw();notes()};window.onresize=draw;render();
+</script></html>

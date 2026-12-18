@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claw5 · 国赛 B10 相机总线对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#132f32;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1570px;padding:3vw 3vw 5vw;margin:auto}small,.eyebrow{letter-spacing:.11em;color:#19705d;font-weight:700}h1{font-size:clamp(24px,3vw,44px);letter-spacing:-.04em;margin:8px 0}h2{margin:30px 0 10px}p{margin:8px 0 18px;max-width:95ch}nav,header,.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}nav{margin-bottom:12px}button,select{font:inherit;font-size:14px;background:white;color:#163735;border:1px solid #c6d3ce;padding:6px 11px;border-radius:6px;cursor:pointer}button:hover,select:hover{border-color:#268170}button.on{background:#175e52;color:white;border-color:#175e52}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}article{background:#101e29;border-radius:10px;overflow:hidden;color:#effeff}.bar{padding:12px;justify-content:space-between;font:14px monospace}.bar select{background:#213847;border:1px solid #36616a;color:white}svg{display:block;width:100%;aspect-ratio:5/3;touch-action:none;cursor:grab;background:#0b151f}svg:active{cursor:grabbing}aside{margin:16px 0;padding:14px 18px;background:#fff0d8;border-left:4px solid #ac6934}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;font-variant-numeric:tabular-nums}th,td{white-space:nowrap;text-align:right;padding:10px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}th{color:#456462}tr.accent{background:#dfefe8}tr:hover{background:#e4f1f2}a{color:#125f53}footer{margin-top:25px;color:#526762;font-size:13px}.muted{color:#53696a;font-size:13px}.legend{font-size:13px;display:flex;gap:16px;margin:9px 0}.legend span:before{content:'● ';color:var(--c)}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}@media(max-width:750px){.compare{grid-template-columns:1fr}main{padding:18px 10px}.bar{font-size:12px}}
+</style>
+<main><header><div class="eyebrow">CLAW5　/　ROUTING STUDY　07</div><small>蓝桥杯第十四届国赛 · B10 · 100 × 60 mm</small></header>
+<h1>让相机的八根数据线成束走线</h1>
+<p id="intro"></p>
+<nav id="pairs"></nav><nav id="modes"></nav>
+<nav><button id="only">只看布局</button><select id="layer"><option value="0">双层叠加</option><option value="1">只看顶层</option><option value="2">只看底层</option></select><select id="net"></select><button id="marks">标出短阶梯</button><button id="vias">区分地孔</button><button id="reset">复位</button><span class="muted">两侧同步缩放、拖动 · 可单独切换版本</span></nav>
+<div class="compare"><article><div class="bar"><select id="v0"></select><span id="s0"></span></div><svg id="g0"></svg></article><article><div class="bar"><select id="v1"></select><span id="s1"></span></div><svg id="g1"></svg></article></div>
+<div class="legend" style="flex-wrap:wrap"><span style="--c:#ef514a">顶层</span><span style="--c:#388bde">底层</span><span style="--c:#cf9328">焊盘</span><span style="--c:#20d2ad">短阶梯</span><span style="--c:#cc70ef">地孔</span><span style="--c:#168bd3">非地孔</span><span>分类标记需开启 · 已隐藏铺铜、泪滴和丝印 · 布局轮廓为估计包围盒</span></div>
+<p id="caption"></p>
+<h2>分步实验 · 六版均值与参考板</h2><div class="scroll"><table id="scores"></table></div>
+<p class="muted">除最后一列外均为 D_DATA0–7。平行占比按同层中心距 ≤ 1 mm、连续重叠 ≥ 2 mm 的线长计算。四、五、六线列分别为至少对应根数的不同数据线在同层横向或纵向连续并排的最长距离，相邻中心距 ≤ 1 mm。间距列为存在 0.60 mm 平行邻线的横竖线长占八线总长的比例，仅用于评估本轮策略。邻弯统计邻线在 1.2 mm 内有同朝向拐角的转弯数。同排孔要求不同网络，横向或纵向对齐，距离 ≤ 3.5 mm。</p>
+<h2>逐版对比　A → D</h2><div class="scroll"><table id="runs"></table></div>
+<p>六版共用参考布局，每版仅重布八根相机数据线，不新增晶振避让。B、C 仅几何预检。A、D 已在嘉立创重铺、保存、重开，整板零飞线、零 DRC 违规，108 网铜层检查通过。仍有丝印与钻孔、阻焊开窗冲突，仅供研究。人工参考使用自己的线宽和接地策略。</p>
+<footer>最终版工程　@@LINKS　·　<a href="metrics.json">量测与核查</a></footer></main>
+<script>
+const boards=@@BOARDS,report=@@REPORT;
+const $=id=>document.getElementById(id),names={Reference:'原参考走线'};
+const seeds=[194,211,228,245,262,279];
+for(let seed of seeds){
+ for(const [code,label] of [['A','上轮'],['B','公共通道'],['C','间距与拐角'],['D','过孔对齐']])names[code+seed]=seed+' · '+code+' '+label;
+}
+const oldAvg=report.means.A,newAvg=report.means.D;
+$('intro').textContent='六版平均平行占比从 '+oldAvg.bus.toFixed(2)+'% 提高到 '+newAvg.bus.toFixed(2)+'%，四线连续并行的最长距离均值从 '+oldAvg.span.toFixed(1)+' mm 增至 '+newAvg.span.toFixed(1)+' mm。先看 228 的中段，再对照 279 分散的线束和人工参考的长主干。';
+let only=false,mark=false,via=false;
+const views=[['全板',[],'选择不同版本，滚轮同步缩放。两版 Claw5 使用同一套器件位置，USB 差分对沿用预布。'],['相机数据',Array.from({length:8},(_,i)=>'D_DATA'+i),'观察成组走线、出线方向及换层。'],['I²C',['M_SCL','M_SDA'],'观察时钟、数据线是否绕行。'],['USB 1',['USB_DP1','USB_DN1'],'预布差分对'],['USB 2',['USB_DP2','USB_DN2'],'预布差分对'],['串口',['USART_RXD','USART_TXD'],'比较转角和弧线。'],['VDD',['VDD'],'观察多分支电源走线。']];
+const svg=(name,attrs,parent,title)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(title)svg('title',{},e).textContent=title;parent.appendChild(e);return e};
+let box,selected=[];
+function sync(){for(let i of [0,1])$('g'+i).setAttribute('viewBox',box.join(' '))}
+function paint(i){
+ let key=$('v'+i).value,m=report.scores[key],g=$('g'+i),layer=+$('layer').value;
+ $('s'+i).textContent=selected.length?(selected.reduce((s,n)=>s+(m.nets_mm[n]||0),0).toFixed(2)+' mm · '+boards[key].vias.filter(v=>selected.includes(v[0])).length+' 过孔'):m.hv.toFixed(1)+'% 横竖 · '+m.bends+' 弯 · '+m.steps+' 阶梯';
+ if(selected.length===8)$('s'+i).textContent=m.bus.toFixed(2)+'% 平行 · 四线 '+m.span.toFixed(1)+' mm · '+$('s'+i).textContent;
+ g.replaceChildren();svg('rect',{x:0,y:-60,width:100,height:60,rx:3,fill:'#142735',stroke:'#668279','stroke-width':.12},g);
+ const selectedNet=n=>!selected.length||selected.includes(n);
+ if(only){
+  const b=boards[key];
+  const active=new Set(b.pads.filter(p=>selectedNet(p[1])).map(p=>p[0]));
+  for(let [ref,[x,y,u,v]]of Object.entries(b.boxes)){
+   let focus=active.has(ref);
+   svg('rect',{x:x,y:-v,width:u-x,height:v-y,rx:.15,fill:focus?'#285566':'#1d3643',stroke:focus?'#69caba':'#334c54','stroke-width':.075},g,ref);
+  }
+  for(let [ref,n,x,y,w,h,t,k] of b.pads)svg('rect',{x:x-w/2,y:-y-h/2,width:w,height:h,rx:k==='RECT'?0:Math.min(w,h)/2,fill:'#f2c879',opacity:selectedNet(n)?.78:.13},g,ref+' · '+n);
+  for(let [ref,[x,y,u,v]]of Object.entries(b.boxes)){
+   if(!active.has(ref))continue;
+   svg('text',{x:(x+u)/2,y:-(y+v)/2+.2,fill:'white',stroke:'#081a23','stroke-width':.18,'paint-order':'stroke','font-size':Math.min(1.25,(u-x)/ref.length*1.35,(v-y)*.6),'text-anchor':'middle'},g).textContent=ref
+  }
+  return;
+ }
+
+
+ for(let focus of [false,true]){if(!focus && selected.length===8)continue;
+ for(let [n,l,x,y,u,v,w,t]of boards[key].tracks){
+ if((layer&&layer!==l)||selectedNet(n)!==focus)continue;
+ const r=t?Math.hypot(u-x,v-y)/(2*Math.sin(Math.abs(t)*Math.PI/360)):0;
+ const cmd=t?'A '+r+' '+r+' 0 '+(Math.abs(t)>180?1:0)+' '+(t<0?1:0):'L';
+ svg('path',{d:'M '+x+' '+(-y)+' '+cmd+' '+u+' '+(-v),fill:'none',stroke:l===1?'#fc685a':'#49acff','stroke-width':w*.0254,'stroke-linecap':'round',opacity:focus?1:.095},g,n+' · '+w+' mil')}
+ for(let [p,n,x,y,w,h,t,k]of boards[key].pads)if((layer!==2||t)&&selectedNet(n)===focus)svg('rect',{x:x-w/2,y:-y-h/2,width:w,height:h,rx:k==='RECT'?0:Math.min(w,h)/2,fill:'#ffcf7b',opacity:focus?.96:.11},g,p+' · '+n);
+ for(let [n,x,y,w,d]of boards[key].vias)if(selectedNet(n)===focus)svg('circle',{cx:x,cy:-y,r:(w+d)*.00635,fill:'#101e29',stroke:via?(n==='GND'?'#ed82ff':'#54ceff'):'#ffe7ae','stroke-width':(w-d)*.0127,opacity:focus?1:.1},g,n+' · 过孔');
+ if(mark && focus)for(let [n,l,a,b,x,y]of boards[key].steps){
+  if((layer&&layer!==l)||!selectedNet(n))continue;
+  svg('line',{x1:a,y1:-b,x2:x,y2:-y,stroke:'#42ffbc','stroke-width':.49,'stroke-linecap':'round'},g,n+' / '+Math.hypot(x-a,y-b).toFixed(2)+' mm');
+ }
+ }}
+function show(idx,net){
+ selected=net?[net]:views[idx][1];$('net').value=net||'';
+ $('caption').textContent=net?'当前高亮 '+net:views[idx][2];
+ [...$('modes').children].forEach((b,i)=>b.className=i===idx&&!net?'on':'');
+ box=[-1,-60.6,102,61.2];
+ if(selected.length){
+ let xy=Object.values(boards).flatMap(b=>b.tracks.filter(t=>selected.includes(t[0])).flatMap(t=>[[t[2],-t[3]],[t[4],-t[5]]]));
+ if(xy.length){let xs=xy.map(a=>a[0]),ys=xy.map(a=>a[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),w=Math.max(b-a+5,(d-c+5)*5/3);box=[(a+b-w)/2,(c+d-w*.6)/2,w,w*.6]}}
+ sync();paint(0);paint(1)
+}
+
+views.forEach(([title],idx)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>show(idx);$('modes').appendChild(b)});
+$('net').add(new Option('选择单个网络',''));for(const n of [...new Set(Object.values(boards).flatMap(b=>b.tracks.map(t=>t[0])))].sort())$('net').add(new Option(n,n));
+$('net').onchange=()=>show(0,$('net').value);$('reset').onclick=()=>{ $('layer').value=0;only=mark=via=false;for(let k of ['only','marks','vias'])$(k).className='';show(1) };$('layer').onchange=()=>{paint(0);paint(1)};
+for(let i of [0,1]){
+ let sel=$('v'+i),g=$('g'+i),start;
+ for(const [key,title]of Object.entries(names))sel.add(new Option(title,key));
+ sel.value=i?'D228':'A228';sel.onchange=()=>paint(i);
+ g.onwheel=e=>{e.preventDefault();let rect=g.getBoundingClientRect(),w=Math.min(120,Math.max(3,box[2]*(e.deltaY>0?1.18:1/1.18))),a=(e.clientX-rect.left)/rect.width,b=(e.clientY-rect.top)/rect.height;
+ box=[box[0]+(box[2]-w)*a,box[1]+(box[3]-w*.6)*b,w,w*.6];sync()};
+ g.onpointerdown=e=>{start=[e.clientX,e.clientY,...box];g.setPointerCapture(e.pointerId)};
+ g.onpointermove=e=>{if(!start)return;let s=box[2]/g.getBoundingClientRect().width;box[0]=start[2]-(e.clientX-start[0])*s;box[1]=start[3]-(e.clientY-start[1])*s;sync()};
+ g.onlostpointercapture=g.onpointercancel=g.onpointerup=()=>start=null;
+}
+function row(id,items,head=false,accent=false){let tr=$(id).insertRow();if(accent)tr.className='accent';for(const x of items){let cell=document.createElement(head?'th':'td');cell.textContent=x;tr.appendChild(cell)}}
+function toggle(k,state){$(k).className=state?'on':'';paint(0);paint(1)}
+$('marks').onclick=()=>{mark=!mark;toggle('marks',mark)};
+$('vias').onclick=()=>{via=!via;toggle('vias',via)};
+$('only').onclick=()=>{only=!only;toggle('only',only)};
+for(const [txt,x,y] of [['228 与人工','D228','Reference'],['245 与人工','D245','Reference'],['228 间距调整','B228','C228'],['211 过孔调整','C211','D211'],...seeds.map(n=>[n+' 前后','A'+n,'D'+n])]){
+ let b=document.createElement('button');b.textContent=txt;b.onclick=()=>{$('v0').value=x;$('v1').value=y;show(1)};$('pairs').appendChild(b)}
+const fields=['bus','span','span5','span6','pitch','turns','paired','jogs','holes','aligned','camera_mm','hv'];
+const fmt=(m,k)=>['hv','bus','pitch'].includes(k)?m[k].toFixed(2)+'%':+m[k].toFixed(2);
+for(const table of ['scores','runs'])row(table,[table==='scores'?'版本':'种子','平行占比','四线 mm','五线 mm','六线 mm','间距 0.60','转弯','邻弯','短阶梯','过孔','同排孔','八线长 mm','全板横竖'],true);
+for(const [label,m] of [['A 上轮',oldAvg],['B 公共通道',report.means.B],['C 间距与拐角',report.means.C],['D 过孔对齐',newAvg],['人工参考',report.scores.Reference]])row('scores',[label,...fields.map(k=>fmt(m,k))],false,m===newAvg);
+for(let seed of seeds){
+const old=report.scores['A'+seed],n=report.scores['D'+seed];
+row('runs',[seed,...fields.map(k=>fmt(old,k)+' → '+fmt(n,k))],false,seed===228)}
+show(1);
+</script></html>

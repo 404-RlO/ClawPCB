@@ -17,6 +17,7 @@ async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--project')
     parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--output', type=Path, help='Separate result path; preserve historical smoke records')
     args = parser.parse_args()
     manifest = json.loads((ROOT / 'integrations/codex-plugin/hardware-claw2/plugin.json').read_text('utf-8'))
     installed = Path.home() / '.codex/plugins/cache/hardware-claw-local/hardware-claw2' / manifest['version']
@@ -49,7 +50,8 @@ async def main():
                 record['status'] = status['status']
             else:
                 record['status'] = 'health_passed'
-    destination = ROOT / '.local/plugin-smoke.json'
+    destination = args.output or ROOT / '.local/plugin-smoke.json'
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(record, ensure_ascii=False, indent=2), 'utf-8')
     print(json.dumps({'status': record['status'], 'tools': len(record['tools']), 'record': str(destination)}, ensure_ascii=False))
     return 0 if record['status'] in {'completed', 'health_passed'} else 1

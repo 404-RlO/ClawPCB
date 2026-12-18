@@ -16,13 +16,16 @@ def decide(i,bind):
   bind(d/n)
  from layout import checkcase
  checkcase(d)
+ if batch.get('training')=='schematic-first':
+  bind(d/'.vision/lead/events.jsonl')
+  bind(d/'independent.json')
  assert sha(d/'experience.md')==batch['prompts'][i]
  for n in ('decision.json','selected.json','strategy.json'):bind(d/n)
  for n in (d/'layout').glob('*/*'):
   if n.is_file():bind(n)
  for n in d.glob('view_*/receipt.json'):bind(n)
  assert sha(d/'brief.md')==sha(root/'workflow/fullopt2/brief.md')
- zipf=bench/('blind/dev/'+i+'.zip');assert sha(zipf)==s['sha']
+ zipf=packs.packet(s)
  with zipfile.ZipFile(zipf) as z:
   for n in z.namelist():assert z.read(n)==(d/'input'/n).read_bytes(),(i,n)
  best=read(d/'best.json');opt=read(d/'optimize.json');seq=tags(d)
@@ -46,8 +49,16 @@ def decide(i,bind):
   ok=v['automatic'] and q['mechanical'] is True and q['interface'] is True
   res.append(dict(tag=r,base=q['base'],mode=q['mode'],gain=q['gain'],automatic=v['automatic'],pcb=v['pre']['checked_board'],**{'pass':ok}))
  allowed(res,best['best'])
+ if batch.get('training')=='schematic-first':
+  review=read(d/'independent.json')
+  retained=next(x for x in res if x['tag']==best['best'])
+  assert review['pcb']==retained['pcb'] and review['auditor'].strip() and review['auditor']!=review['designer'] and review['designer'].strip()
+  assert all(review[k].strip() for k in ('layout','power','return','mechanical','manufacturing','remaining'))
+  assert best['stopReason'] in ('converged','blocked','time_budget','no_safe_gain')
+  assert best['stopEvidence'].strip() and isinstance(best.get('lessons',{}),dict)
+  if not retained['pass']:assert best['replanAssessment'].strip()
  first=next((x['tag'] for x in res if x['pass']),None)
- return dict(id=i,rounds=res,first=first,before=opt['base'],best=best['best'],reason=best['reason'],target=opt['target'],last=seq[-1],passed=bool(first))
+ return dict(id=i,pack=s.get("pack",packs.ORIGINAL),tier=s["tier"],rounds=res,first=first,before=opt['base'],best=best['best'],reason=best['reason'],target=opt['target'],last=seq[-1],passed=bool(first))
 def seal():
  assert ids and len(set(ids))==len(ids) and batch['limit'] is None
  for f,h in batch['lock'].items():assert sha(root/f)==h,f
@@ -67,6 +78,9 @@ def check():
   assert sha(d/pcb)==sha(w/'project'/pcb)
   for n in (w/'project').rglob('*'):
    if n.suffix in ('.kicad_sch','.kicad_pcb','.kicad_pro','.kicad_dru'):assert sha(n)==sha(d/n.relative_to(w/'project'))
+ if batch.get('training')=='schematic-first':
+  from global_skill import publish_bank
+  publish_bank(B,batch,v['rows'])
  print('AUDIT PASS',len(v['files']),'files',[(x['id'],x['first'],x['before'],x['best'],x['last']) for x in v['rows']])
 if __name__=='__main__':
  if sys.argv[1:]==['test']:

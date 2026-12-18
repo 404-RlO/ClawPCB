@@ -4,11 +4,22 @@ from pathlib import Path
 import sys
 import tomllib
 import importlib.util
+import subprocess
 from deepseek_credentials import load_deepseek_api_key
 from environment import ROOT, configuration, vscode
+sys.path.insert(0, str(ROOT))
+from claw2.platformio import runtime_settings, CORE_VERSION
+from claw2.processes import child_environment
 
 def main():
     settings = configuration()
+    pio = runtime_settings()
+    try:
+        pio_version = subprocess.run([pio["python"], "-m", "platformio", "--version"], env=child_environment(),
+            capture_output=True, text=True, timeout=30, creationflags=0x08000000 if sys.platform == "win32" else 0)
+        pio_ready = pio_version.returncode == 0 and "version " + CORE_VERSION in pio_version.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        pio_ready = False
     try:
         credential_ready = bool(load_deepseek_api_key())
     except (RuntimeError, OSError):
@@ -24,8 +35,8 @@ def main():
         "vscode_ready": process.returncode == 0,
         "official_wokwi_installed": settings["vscode"]["wokwi_extension"] in installed,
         "project2_bridge_installed": settings["vscode"]["bridge_extension"] in installed,
-        "idf_entry_exists": (Path(settings["esp_idf"]["root"]) / "tools/idf.py").is_file(),
-        "idf_python_exists": Path(settings["esp_idf"]["python"]).is_file(),
+        "platformio_python_exists": Path(pio["python"]).is_file(),
+        "platformio_core_ready": pio_ready,
         "langchain_available": importlib.util.find_spec("langchain") is not None,
         "deepseek_integration_available": importlib.util.find_spec("langchain_deepseek") is not None,
         "agent_panel_installed": "hardware-claw2.agent-panel" in installed,

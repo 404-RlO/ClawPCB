@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "board",
+        "part"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "form_factor": {
+          "enum": [
+            "development_board",
+            "bare_chip",
+            "module",
+            "discrete",
+            "virtual_instrument",
+            "unspecified"
+          ]
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mpn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "form_factor",
+        "manufacturer",
+        "mpn",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "enum": [
+        "catalogued",
+        "reviewed"
+      ]
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot_checked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "imported_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "upstream_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "origin",
+        "snapshot_path",
+        "snapshot_sha256",
+        "snapshot_checked_on",
+        "imported_on",
+        "upstream_revision",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "spdx": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "needs_review",
+            "reviewed"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "spdx",
+        "status",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "electrical": {
+      "type": "object",
+      "properties": {
+        "supply_voltage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logic_voltage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "supply_voltage",
+        "logic_voltage",
+        "interfaces",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "definition": {
+      "type": "object",
+      "required": [
+        "id",
+        "pins"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "pin_map": {
+          "type": "object"
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "wokwi_builtin",
+            "json_only",
+            "custom_wasm",
+            "knowledge_only"
+          ]
+        },
+        "wokwi_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "definition",
+                  "behavior_source",
+                  "wasm",
+                  "cad",
+                  "other"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "role",
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "wokwi_type",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "pin_definition": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "electrical": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "build": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "simulation": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "physical": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "not_checked",
+                "recorded",
+                "missing",
+                "passed",
+                "failed",
+                "not_applicable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "pin_definition",
+        "electrical",
+        "model",
+        "build",
+        "simulation",
+        "physical"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "kind",
+    "category",
+    "aliases",
+    "identity",
+    "status",
+    "source_ids",
+    "references",
+    "provenance",
+    "license",
+    "electrical",
+    "definition",
+    "assets",
+    "verification",
+    "notes"
+  ],
+  "additionalProperties": false
+}

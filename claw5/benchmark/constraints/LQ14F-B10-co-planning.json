@@ -1,0 +1,19 @@
+{
+ "format":"claw5.co-planning-targets/v1",
+ "baseline":"moduleRoute03/teardrops",
+ "baseline_board":"77aa70fb80eaa9a739c7b4bd89f6974ecb6d4a3b8a10250cbba8bc70accfc453",
+ "blank":"f9d2f7a946fed4e6c4109b0ffba3559e17c9c3c960f759aa851485492888d55e",
+ "profile":"dac49b53ec1516a1ccf82464c23683785d1050556f7ac0a6f30cadd6f493589c",
+ "electrical":"e1e3d5959c0b1b97ce4c15dfb407b26d579b5cfd3fe1bdd203f49f3ccb7ccd24",
+ "required":"28/28 and all original gates, unchanged placement and pinmap, full native save/reopen, CAM, 2 crystal zones, 2 matched pairs, covered pad/via/tee drops, final module verification",
+ "parts":125,"nets":108,"ground_pins_per_model":68,"grid_mm":[0.05,0.025,0.05],
+ "min_ordered_mm":16,"max_reverse_mm":4.17,"max_tight_mm":20.96,"max_worse_pairs":0,"pairs":9,
+ "max_effective_turns":676.56,"max_arcs":177,
+ "max_normal_p90_mm":8.152,"max_normal_worst_mm":14.6983,
+ "max_fine_p90_mm":8.118,"max_fine_worst_mm":14.6336,
+ "max_no_shells_p90_mm":9.88813,"max_no_shells_worst_mm":14.6983,
+ "ground_improve":"at least one strictly improved P90 or worst by 0.05 mm; report every changed pad",
+ "seeds":[246,245,247,248],"via_cost":[2240,2100,2400],
+ "budget":{"geometry":16,"native_batches_including_relief":6,"module_negotiations_per_group":12},
+ "scope":"B10 fixed placement, two layers, no change to component positions, pinouts, rules, constraints or outline. New routes only. No production approval."
+}

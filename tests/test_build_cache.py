@@ -82,11 +82,12 @@ class BuildProfileTests(unittest.TestCase):
                 state = store.apply()
                 cmake = root / 'CMakeLists.txt'
                 cmake.write_text(LEGACY_PROJECT, 'utf-8')
+                state['applied'].pop('build_backend', None)
                 state['applied']['hashes']['CMakeLists.txt'] = hashlib.sha256(cmake.read_bytes()).hexdigest()
                 store.save(state, 'legacy_test_fixture')
                 store.apply()
                 self.assertEqual(cmake.read_text(), MINIMAL_PROJECT)
-                self.assertTrue(list(store.directory.glob('before-build-profile/*/CMakeLists.txt')))
+                self.assertTrue(list(store.directory.glob('before-apply/*/CMakeLists.txt')))
                 store.assert_contract()
                 before = cmake.stat().st_mtime_ns
                 store.apply()
