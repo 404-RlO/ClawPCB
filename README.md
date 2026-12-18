@@ -1,3 +1,7 @@
+<p align="center">
+  <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+</p>
+
 ![Hardware CLAW · 国赛 LQ14F-B10 的双层布线](docs/assets/hardware-claw.png)
 
 <p align="center">

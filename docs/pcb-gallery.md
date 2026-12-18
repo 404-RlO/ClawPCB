@@ -1,3 +1,7 @@
+<p align="center">
+  <strong>简体中文</strong> &nbsp;·&nbsp; <a href="pcb-gallery.en.md">English</a>
+</p>
+
 # 工程图集
 
 [返回首页](../README.md)　 / 　[查看 Claw6 工作流](https://github.com/404-RlO/project_claw2/blob/codex/claw6-auto-pcb/claw6/START.md)
