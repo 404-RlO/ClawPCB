@@ -1,0 +1,11 @@
+/.local/
+/runs/
+/input/
+/modules/
+/benchmarks/*/blind/
+/benchmarks/*/private/
+/benchmarks/*/heldout/
+*.epcb2
+*.eprj3
+*.zip
+*.jsonl

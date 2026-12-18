@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claw6 · 首次合板复核</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2f5;color:#163446;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}main{max-width:1460px;margin:auto;padding:24px 3vw}header,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(21px,2.4vw,32px)}h2{font-size:17px}small{font-weight:700;letter-spacing:2px;color:#4a6776}#verdict{font-weight:650;padding:5px 15px;background:#e2faf0;color:#11644d;border-radius:18px}#verdict.bad{background:#ffdfd3;color:#a63715}#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}#stats div,article{border:1px solid #dbe4e8;background:white;border-radius:12px;padding:14px}#stats b{font-size:25px;display:block;color:#164f58}#stats div:last-child b{color:#915315}.grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(320px,1fr);gap:14px;align-items:start}article+article{margin-top:13px}button{color:#214a58;background:white;border:1px solid #b9d1d9;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit}button[aria-pressed=true]{color:white;background:#145963}label{cursor:pointer;margin-right:9px}input{accent-color:#155b61}#pic{background:#0c2030;border-radius:8px;margin:11px 0;overflow:auto}svg{display:block;min-width:550px;width:100%}a{color:#06636a;text-underline-offset:3px}footer{gap:6px 14px;margin-top:8px}p,summary{margin:5px 0;color:#466174}summary{cursor:pointer;color:#16636c}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 3px;border-bottom:1px solid #edf0f1}td:nth-child(2){text-align:right}td:last-child{text-align:right}.row{padding:6px 0}.track{height:5px;background:#e3edf0;margin-top:5px}.track div{background:#228679;height:100%}.row b{float:right}#phase{font-size:14px}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px}details{overflow-wrap:anywhere}
+@media(max-width:980px){.grid{grid-template-columns:1fr}#stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:515px){#stats{grid-template-columns:repeat(2,1fr)}article{padding:10px}button{font-size:13px}}
+</style>
+<main><header><div><small>CLAW6　/　首次合板验证</small><h1 id="title"></h1></div><span id="verdict"></span></header>
+<div id="stats"></div><div class="grid"><section><article><header><nav id="tabs"></nav><div><label><input id="F" type="checkbox" checked><i style="background:#ff8756"></i>顶层</label><label><input id="B" type="checkbox" checked><i style="background:#4bbbef"></i>底层</label><label><input id="refs" type="checkbox" checked>位号</label></div></header><div id="pic"></div><p id="caption"></p><footer id="links"></footer></article><article><h2>主 Agent 的规划</h2><p id="strategy"></p><details><summary>查看交接点</summary><table id="ports"></table></details><details><summary>查看局部检查历史</summary><div id="issues"></div></details></article></section>
+<section><article><h2>模块交稿前的检查</h2><div id="phase"></div><p>每次只加载公共锚点、主干、固定机械件和自己的模块。一个版本按一份几何文件计。局部原生检查保留跨区未连接项，完整计数见整板结果。</p></article><article><h2>焊盘中心距离</h2><p>实测值 / 本次规划上限，单位 mm。点击条目可定位到局部。</p><div id="near"></div></article><article><h2>原生复核</h2><p id="meta"></p><p id="warnings"></p><p>几何和连通检查不能证明实物功能、装配或电源性能。工程仅供评审。</p></article></section></div></main>
+<script>
+const data=/*CASE*/{},el=id=>document.getElementById(id),{p,s,pose,ports,copper,receipts,history:attempts,outline:[w,h,r]}=data;
+const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn=(i,on,t)=>'<button data-i="'+i+'" aria-pressed="'+on+'">'+t+'</button>';
+const near=receipts.flatMap(v=>v.local.distances_mm);
+let mode=1,focus=-1;
+const dir='work/'+s.id+'/';
+el('title').textContent=s.id+'　·　'+s.metrics.parts+' 个封装　/　'+s.metrics.pads+' 个焊盘对象';
+el('verdict').textContent=s.status==='CONNECTED_REVIEW'?'基础检查通过　·　待工程复核':'首稿未通过';
+el('verdict').className=s.status==='BLOCK'?'bad':'';
+el('stats').innerHTML=[['接口命中',ports.filter(x=>x.ok).length+' / '+ports.length],['完整飞线',s.metrics.unconnected],['重开 DRC 错误',s.reopen.errors],['铜面开路 / 短路',s.cam.opens.length+' / '+s.cam.shorts.length],['警告',s.reopen.warnings]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
+el('phase').innerHTML='<table><tr><th>分工</th><th style="text-align:right">检查版本</th><th style="text-align:right">最终问题</th></tr>'+receipts.map(v=>'<tr><td>'+v.local.role+'</td><td>'+attempts.filter(q=>q[0]===v.local.role).length+'</td><td>'+v.errors.length+'</td></tr>').join('')+'</table>';
+el('issues').innerHTML=attempts.map(([k,v])=>'<p>'+k+'　'+escapeText(v.join(' / ')||'无局部错误')+'</p>').join('');
+el('strategy').textContent=p.strategy;
+el('meta').textContent='KiCad '+s.version+' 重开，'+s.metrics.vias+' 个过孔，走线 '+s.metrics.length_mm+' mm。检查 '+s.cam.probes+' 个铜面探针（背面 '+s.cam.back_probes+' 个）、'+s.cam.plated_drills+' 个镀孔，含 '+s.cam.plated_slots+' 个长圆孔。';
+el('warnings').textContent='错误 '+(Object.entries(s.types.error).map(([k,v])=>k+' × '+v).join('，')||'0')+'。警告 '+Object.entries(s.types.warning).map(([k,v])=>k+' × '+v).join('，');
+el('ports').innerHTML=ports.map(({port:[n,a,b,l,x,y,d],ok})=>'<tr><td>'+escapeText(n)+'</td><td>'+a+' ↔ '+b+'</td><td>L'+l+' · '+x+' / '+y+' · '+d+' mil</td><td>'+(ok?'匹配':'冲突')+'</td></tr>').join('');
+el('links').innerHTML=[['plan.svg','规划图'],['preflight.json','派发前检查'],['panels/first.png','首次合板图'],[s.tag+'/candidate/reopen.json','原生检查'],[s.tag+'/cam/cam.json','铜面报告'],['score.json','首稿成绩'],['open/board.kicad_pcb','KiCad 副本']].map(([f,n])=>'<a href="'+dir+f+'">'+n+'</a>').join('');
+function draw(){
+ el('tabs').innerHTML=['派单规划','首稿走线','实际铜面','庭院与铜面'].map((v,i)=>btn(i,i===mode&&focus<0,v)).join('');
+ el('near').innerHTML=near.map(([a,b,v,d],i)=>'<div class="row"><b>'+v+' / '+d+'</b>'+btn(i,i===focus,escapeText(a+' ↔ '+b))+'<div class="track"><div style="width:'+Math.min(100,v/d*100)+'%"></div></div></div>').join('');
+ const scale=Math.min(1460/w,1020/h);
+ let box='-18 -18 '+(w+36)+' '+(h+36),mark='';
+ if(focus>=0){
+  const [a,b]=near[focus].map(k=>String(k).split('.')[0]),[x,y]=pose[a],[X,Y]=pose[b];
+  box=[(x+X)/2-470,(y+Y)/2-280,940,560].join(' ');
+  for(const ref of [a,b])mark+='<circle cx="'+pose[ref][0]+'" cy="'+pose[ref][1]+'" r="60" stroke="#ffe487" stroke-width="3" fill="none"/>';
+ }
+ let g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" aria-label="俯视图">';
+ if(mode===0)g+=data.plan;
+ else if(mode===1)g+='<image x="-'+25/scale+'" y="-'+25/scale+'" width="'+(w+50/scale)+'" height="'+(h+50/scale)+'" preserveAspectRatio="none" href="'+dir+'panels/first.png"/>';
+ else{
+  g+='<path d="'+data.profile.flat().map(r=>'M'+r.join('L')+'Z').join(' ')+'" fill-rule="evenodd" fill="#112939" stroke="#a9c5c9" stroke-width="2"/>';
+  for(const k of ['B','F'])if(el(k).checked){
+   const color=k==='B'?'#50b9f4':'#fa8959';
+   g+='<g transform="scale('+1/.0254+')" fill="'+color+'" opacity="'+(mode===3?.34:el('B').checked&&el('F').checked?.65:.96)+'" fill-rule="evenodd">'+copper.layers[k].map(d=>'<path d="'+escapeText(d)+'"/>').join('')+'</g>';
+   if(mode===3)for(const polys of Object.values(data.courts[k]||{}))for(const pts of polys)g+='<path d="M'+pts.map(v=>v.join(',')).join(' ')+'Z" fill="none" stroke="#c7ffff" stroke-width="2"/>';
+  }
+  for(const [x,y,d,u=x,v=y]of copper.holes)for(const outline of [1,0])g+='<line x1="'+x/.0254+'" y1="'+y/.0254+'" x2="'+u/.0254+'" y2="'+v/.0254+'" stroke-linecap="round" stroke="'+(outline?'#f2ddaf':'#07131d')+'" stroke-width="'+(d/.0254+outline*3)+'"/>';
+  if(el('refs').checked)for(const [k,[x,y]]of Object.entries({...pose,...Object.fromEntries(Object.entries(data.permanent).map(([k,q])=>[k,q.center]))}))g+='<text x="'+x+'" y="'+(y+9)+'" font-size="'+(focus<0?29:18)+'" fill="white" stroke="#102531" stroke-width="5" paint-order="stroke" text-anchor="middle">'+escapeText(k.split('_signal')[0])+'</text>';
+ }
+ el('pic').innerHTML=g+mark+'</svg>';
+ el('caption').textContent=focus>=0?'黄圈标出对应器件。再次点击同一条目可返回全板。':['不同颜色标示子 Agent 的放件区，灰框为公共锚点。','首次合并的显式走线与焊盘示意图。固定机械件和重铺后的铜面请看其他视图。','Gerber 铜层俯视叠加。可关闭任一层单独查看。','青线为重开后读取的原生封装庭院。'][mode];
+ for(const k of ['F','B','refs'])el(k).disabled=mode<2;
+}
+el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){mode=+b.dataset.i;focus=-1;draw()}};
+el('near').onclick=e=>{const b=e.target.closest('button');if(b){mode=3;focus=focus===+b.dataset.i?-1:+b.dataset.i;el('F').checked=true;draw()}};
+for(const k of ['F','B','refs'])el(k).onchange=draw;
+draw();
+</script></html>

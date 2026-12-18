@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claw6 · 国赛 B10 摄像头总线复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#163047;font:15px/1.55 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:28px}header,.row,.legend,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px}h2{font-size:19px}h3{font-size:15px}
+small,.note{color:#587188;font-size:13px}.eyebrow{color:#006b65;font:bold 13px Consolas,monospace;letter-spacing:2px}
+a{color:#00625d}button,select{font:inherit;color:inherit;border:1px solid #c5d1da;background:white;border-radius:7px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#163047;color:white;border-color:#163047}button:hover{border-color:#008078}
+nav{justify-content:start;gap:8px;margin:18px 0}section,.kpi{background:white;border:1px solid #dbe5eb;border-radius:14px;padding:18px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.kpi strong{display:block;font-size:28px;line-height:1.4}
+.kpi span{font-size:13px}.ok{color:#006b62}.bad{color:#a43d16}.flag{border-radius:5px;color:#8c3518;background:#ffecdf;padding:5px 10px;font-weight:bold}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}.maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+figure{margin:0;background:#101e30;color:white;border-radius:10px;overflow:hidden}figure svg{display:block;width:100%;height:clamp(350px,40vw,485px)}
+figcaption{padding:12px;font-size:14px;background:#1a3048}figcaption b{color:#8eebdc}figcaption small{color:#cedde9}
+.legend{justify-content:start;font-size:13px;gap:14px}.legend i{display:inline-block;border-radius:3px;width:16px;height:7px;margin-right:4px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px;margin:12px 0}td,th{padding:8px 6px;border-bottom:1px solid #e6edf0}
+th{font-size:12px;color:#597084}th:first-child,td:first-child{text-align:left}tbody tr.pick{background:#ddf5ef}tr[data-key]{cursor:pointer}tr[data-key]:hover{background:#eef7f8}
+td button{font:600 14px Consolas,monospace;padding:2px 0;background:none;border:none}section.wide,details{margin-top:14px}summary{cursor:pointer;font-weight:600}footer{padding:16px 0}
+#links{justify-content:start}code{font-size:13px}#hash{overflow-wrap:anywhere}#message{margin-top:8px}.strip{display:block;width:100%;height:10px;background:#42d6bd}
+@media(max-width:950px){.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}section,.kpi{padding:12px}.kpi strong{font-size:23px}figure svg{height:380px}}
+@media(max-width:520px){.maps{gap:5px}figcaption{padding:7px}nav button{padding:5px 7px;font-size:13px}figure svg{height:265px}}
+</style></head>
+<body><main>
+<header><div><p class="eyebrow">CLAW6　/　B10　·　CAMERA</p><h1>摄像头总线的对侧地铜覆盖</h1></div><div class="flag">实验板 · 未放行</div></header>
+<p class="note">以地网修订版 bridge01 为基准。每个快照均重新铺铜、保存及重开，按对应 Gerber 逐段测量。</p>
+<nav id="versions" aria-label="候选版本"></nav><div class="cards" id="cards" aria-live="polite"></div>
+<div class="split"><section>
+<h2>12 根线的实际缺口</h2><p class="note">点选网络看走线路径。减少量按未覆盖总长计算，单位为 mm。</p>
+<div class="scroll"><table><thead><tr><th>网络</th><th>基准覆盖</th><th>当前覆盖</th><th>未覆盖</th><th>减少</th><th>最长缺口</th></tr></thead><tbody id="nets"></tbody></table></div>
+<p id="message"></p></section>
+<section><div class="row"><h2 id="focus"></h2><label>显示 <select id="layer"><option value="0">双层</option><option value="1">顶层</option><option value="2">底层</option></select></label></div>
+<div class="maps" id="maps"></div>
+<div class="legend"><span><i style="background:#42d6bd"></i>对侧有地铜</span><span><i style="background:#ff984e"></i>对侧缺地铜</span><span>○ 过孔</span></div>
+<p class="note">底图为本版双层地铜叠图。下方色带沿走线展开，按同一比例展示整条网络，切换层只影响上图。悬停可看区段长度。</p></section></div>
+<section class="wide"><h2>各版本的收益与代价</h2><div class="scroll"><table><thead><tr><th>版本</th><th>覆盖</th><th>未覆盖 mm</th><th>最长 mm</th><th>全板线长 mm</th><th>转折</th><th>阶梯</th><th>过孔</th><th>压孔 mm²</th><th>通过项</th></tr></thead><tbody id="all"></tbody></table></div>
+<p id="detail"></p><details><summary>时钟换层点与接地镀通点的最近距离</summary><div class="scroll"><table><thead><tr><th>网络</th><th>基准孔位</th><th>距离 mm</th><th>当前孔位</th><th>距离 mm</th></tr></thead><tbody id="clock"></tbody></table></div></details>
+<details><summary id="score"></summary><p class="note">逐项复用 Claw5 的 B10 固定阈值，另外比较布局布线指标和三种地铜模型。未执行 Claw5 的求解过程和全流程验收。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>基准</th><th>当前</th><th>标准</th><th>结论</th></tr></thead><tbody id="checks"></tbody></table></div></details>
+<details><summary>复核方法与边界</summary><p>按线长加权计算 12 根走线中心线投影到对侧 GND 铜面的覆盖率。包含对侧所有 GND 连片。连续缺口合并跨转折与换层的相邻未覆盖段，忽略孔的纵向长度。时钟孔到接地镀通点采用平面直线距离。这些指标无法证明阻抗、时序或真实回流性能。</p><p>68 个贴片地脚的主地距离按 0.05 mm 普通网格、0.025 mm 精细网格和不借 USB 外壳三种方式复核。原电路的继电器供电疑点未解决。未做 3D 和实物验证。</p></details>
+</section>
+<footer><div class="row" id="links"></div><p class="note" id="hash"></p></footer>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),a=data[0],labels={bridge01:'基准地网',trunk01:'三条主干',merged01:'全部合并',fixed01:'固定孔位',select01:'只移动 D5 两孔'};
+let active=data.length-1,key='D_DATA5';
+const fmt=(x,n=2)=>x.toFixed(n),label=t=>labels[t]||t;
+const change=x=>Math.abs(x)<.005?'0.00':(x>0?'+':'')+fmt(x);
+function figure(d,limit){
+ const s=d.s.signals[key],layer=+$('layer').value;
+ function lines(parts,color,width){
+   return parts.filter(([l])=>!layer||l===layer).map(([l,[x,y],[u,v]])=>'<path d="M'+x+' '+(60-y)+' L'+u+' '+(60-v)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"><title>'+(l===1?'顶层':'底层')+' '+fmt(Math.hypot(u-x,v-y),3)+' mm</title></path>').join('');
+ }
+ const holes=s.holes.map(([x,y])=>'<circle cx="'+x+'" cy="'+(60-y)+'" r=".31" fill="#101e30" stroke="white" stroke-width=".1"><title>孔位 '+x+', '+y+'</title></circle>').join('');
+ const traces=lines(s.path,'#081424',.56)+lines(s.path,'#42d6bd',.30)+lines(s.off,'#ff984e',.30);
+ const bar=s.gaps.map(([x,y])=>'<rect x="'+x+'" width="'+(y-x)+'" height="1" fill="#ff984e"><title>缺口 '+fmt(y-x,3)+' mm</title></rect>').join('');
+ return '<figure><figcaption>'+d.tag+'　<b>'+fmt(s.pct,1)+'%</b><br><small>最长缺口 '+fmt(s.longest)+' mm</small></figcaption><svg viewBox="40 20 23 40"><image href="'+d.plane+'" width="100" height="60"/>'+traces+holes+'</svg><svg class="strip" style="height:10px;width:'+100*s.mm/limit+'%" viewBox="0 0 '+s.mm+' 1" preserveAspectRatio="none">'+bar+'</svg></figure>';
+}
+function draw(){
+ const d=data[active],old=a.s,n=d.s,g=d.native.native,cam=d.native.cam,q=d.quality;
+ $('versions').innerHTML=data.slice(1).map((e,i)=>'<button data-i="'+(i+1)+'" aria-pressed="'+(i+1===active)+'">'+label(e.tag)+'</button>').join('');
+ const card=(name,x,description)=>'<div class="kpi"><small>'+name+'</small><strong>'+x+'</strong><span>'+description+'</span></div>';
+ $('cards').innerHTML=card('总线覆盖率',fmt(n.pct)+'%',change(n.pct-old.pct)+' 个百分点')+card('未覆盖总长',fmt(n.missing)+' mm','变化 '+change(n.missing-old.missing)+' mm')+card('最长连续缺口',fmt(n.longest)+' mm','基准 '+fmt(old.longest)+' mm')+card('飞线 / DRC',g.air+' / '+g.drc,cam.nets+' 网连通 · 丝印 '+cam.ink);
+ const diff=k=>old.signals[k].missing-n.signals[k].missing;
+ const keys=Object.keys(n.signals);
+ $('nets').innerHTML=keys.map(k=>{
+   const x=old.signals[k],y=n.signals[k],v=diff(k);
+   return '<tr data-key="'+k+'" class="'+(k===key?'pick':'')+'"><td><button>'+k+'</button></td><td>'+fmt(x.pct,1)+'%</td><td>'+fmt(y.pct,1)+'%</td><td>'+fmt(y.missing)+'</td><td class="'+(v>.001?'ok':v<-.001?'bad':'')+'">'+(Math.abs(v)<.001?'—':fmt(v))+'</td><td>'+fmt(y.longest)+'</td></tr>';
+ }).join('');
+ const base=old.signals[key],s=n.signals[key],limit=Math.max(base.mm,s.mm);
+ $('focus').textContent=key+' · '+fmt(s.mm)+' mm';
+ $('maps').innerHTML=figure(a,limit)+figure(d,limit);
+ $('message').textContent=keys.filter(k=>diff(k)>.001).length+' 根线的缺口总长减少，'+keys.filter(k=>diff(k)<-.001).length+' 根增加。'+key+' 的线长变化 '+change(s.mm-base.mm)+' mm，最长缺口变化 '+change(s.longest-base.longest)+' mm。';
+ $('all').innerHTML=data.map((e,i)=>{
+   const c=e.native.native.counts;
+   return '<tr class="'+(i===active?'pick':'')+'"><td>'+label(e.tag)+' · '+e.tag+'</td>'+[fmt(e.s.pct)+'%',fmt(e.s.missing),fmt(e.s.longest),fmt(c.total_mm),c.bends,e.native.native.stairs,c.vias,fmt(e.drill,4),e.quality.passed+'/28'].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ $('detail').textContent='主地距离 P90 为 '+fmt(d.access.p90,3)+' mm，最远 '+fmt(d.access.worst,3)+' mm。U17 的 31 脚到 18 脚为 '+fmt(d.pair,3)+' mm。丝印压阻焊开窗 '+fmt(d.mask,4)+' mm²。';
+ $('clock').innerHTML=d.clock.map(([name,x,y,r],i)=>{const p=a.clock[i];return '<tr><td>'+name+'</td><td>'+p[1]+', '+p[2]+'</td><td>'+fmt(p[3])+'</td><td>'+x+', '+y+'</td><td class="'+(r>p[3]?'bad':'')+'">'+fmt(r)+'</td></tr>'}).join('');
+ $('score').textContent='B10 数值验收通过 '+q.passed+' / 28 项 · 查看全部阈值';
+ $('checks').innerHTML=q.checks.map((r,i)=>'<tr><td>'+r.metric+'</td><td>'+Number(a.quality.checks[i].actual.toFixed(5))+'</td><td>'+Number(r.actual.toFixed(5))+'</td><td>'+r.op+' '+r.limit+'</td><td class="'+(r.passed?'ok':'bad')+'">'+(r.passed?'通过':'未过')+'</td></tr>').join('');
+ const path='../attempts/'+d.tag+'/';
+ $('links').innerHTML=[[path+'review/board/LQ14F-B10.eprj3','嘉立创工程'],[path+'review/reopen.json','重开记录'],[path+'cam/cam.json','铜面检查'],[path+'cam/ink.json','丝印检查'],[d.tag+'/spans.json','连续缺口'],[d.tag+'/thresholds.json','28 项数据']].map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('');
+ $('hash').textContent='PCB SHA-256　'+n.board;
+}
+$('versions').onclick=e=>{if(e.target.dataset.i){active=Number(e.target.dataset.i);draw()}};
+$('nets').onclick=e=>{const t=e.target.closest('tr');if(t){key=t.dataset.key;draw()}};
+$('layer').onchange=draw;draw();
+</script></main></body></html>
+

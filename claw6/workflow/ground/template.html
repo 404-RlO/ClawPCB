@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claw6 · B10 地铜路径复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#162f40;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1360px;margin:auto;padding:30px 4%}h1{font-size:clamp(23px,3vw,32px);margin:6px 0 0;letter-spacing:-1px}
+nav,.row,section,header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}small,p{color:#50677a}p{margin:4px 0 16px}label,button,select{font:inherit}select,button{background:white;color:#1f4153;border:1px solid #b8c9d0;border-radius:7px;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{background:#11625e;color:white;border-color:#11625e}button:hover,select:hover{border-color:#13726c}nav{margin:18px 0}section{gap:0;align-items:stretch;background:#fff;border-radius:12px;padding:14px 0;margin:16px 0}section div{flex:1;min-width:128px;border-right:1px solid #e1eaeb;padding:4px 20px;color:#50677a}section b{display:block;color:#164b56;font-size:24px}aside{background:#102035;padding:13px;border-radius:13px;color:#e0eaf4;margin-bottom:14px}svg{width:100%;height:auto;display:block;max-height:60vh}aside .row{padding:0 10px 8px}aside b{margin-right:auto}.tip{color:#a73816;background:#ffe6d8;border-radius:20px;font-size:13px;padding:4px 12px}.table{overflow:auto;border-radius:12px;background:white}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:9px 18px;border-bottom:1px solid #e4eded}td:first-child,th:first-child{text-align:left}tr.sel{background:#d8f0ec;color:#124f4f;font-weight:bold}a{color:#11716b}h2{font-size:18px;margin:21px 0 8px}small{display:block;margin-top:12px}input{accent-color:#11716b}
+</style>
+<main><header><div><b style="letter-spacing:2px;color:#11716b">CLAW6　/　B10　·　GERBER</b><h1>地铜连通以后，还要绕多远？</h1></div><span class="tip">实验记录 · 不作生产放行</span></header>
+<p>基于实际双层地铜和镀通孔，比较 68 个贴片地脚到主地的距离。切换版本查看同一位置的铜路。</p>
+<nav id="tabs"></nav>
+<div class="row"><label>测量模型　<select id="model"><option value="normal">普通 · 0.05 mm</option><option value="fine">精细 · 0.025 mm</option><option value="no_shells">不借 USB 外壳 · 0.05 mm</option></select></label><label>查看路径　<select id="pin"><option value="pair">U17.31 ↔ U17.18</option></select></label><label><input type="checkbox" id="zoom" checked> 局部放大</label></div>
+<section id="cards"></section>
+<aside><div class="row"><b id="name"></b><span style="color:#ffa85a">━ 顶层路径</span><span style="color:#76d3ff">━ 底层路径</span><span style="color:#ffe460">○ 换层点</span><span style="color:#96f8c0">＋ 新增地孔</span></div><svg id="board" role="img" aria-label="按实际双层地铜计算的最短路径"></svg></aside>
+<p id="explain"></p>
+<div class="table"><table><thead><tr><th>版本</th><th>所选路径 mm</th><th>P90 mm</th><th>最差 mm</th><th>超过 18.27 mm</th><th>地孔 / 总孔</th><th>转折</th></tr></thead><tbody id="results"></tbody></table></div>
+<h2>如何解读</h2>
+<p>表中 P90 和最差值按选择的模型计算。目标为底层最大连片地铜，边界内缩 0.04 mm。B10 的 P90 与最差参考上限分别为 10.24 和 18.27 mm。灰、蓝、绿色底图依次为顶层、底层、两层重合的地铜。</p>
+<p>两脚间的独立测量固定用 0.025 mm 网格、无铜面内缩，允许所有接地镀通点换层。几何模型没有计算换层长度、真实电流、阻抗或电感。仅用于定位绕行。</p>
+<div id="links"></div><small id="digest" style="overflow-wrap:anywhere"></small></main>
+<script>
+const all=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=x=>x.toFixed(2),p=$('pin'),m=$('model');
+let current=all.length-1;
+const names=Object.keys(all[0].maps.normal).sort((a,b)=>all[0].maps.normal[b].mm-all[0].maps.normal[a].mm);
+names.forEach(n=>p.add(new Option(n,n)));
+all.forEach((x,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'　'+x.label;b.onclick=()=>{current=i;draw()};$('tabs').append(b)});
+function draw(){
+ const pair=p.value==='pair',sample=x=>pair?x.pair:x.maps[m.value][p.value],x=all[current],q=sample(x),v=x.info.models[m.value];
+ Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+ $('name').textContent=(pair?'U17.31 ↔ U17.18':p.value+' → 主地')+'　'+q.mm.toFixed(3)+' mm';
+ $('cards').innerHTML=[['所选路径 mm',fmt(q.mm)],['主地 P90 mm',fmt(v.p90)],['最差 mm',fmt(v.worst)],['比 R2 缩短的地脚',v.better+' / 68'],['新增地孔',x.added.length]].map(([s,t])=>'<div>'+s+'<b>'+t+'</b></div>').join('');
+ const b=$('board'), segment=q.path;
+ const positions=all.flatMap(t=>sample(t).path),xs=positions.map(k=>k[1]),ys=positions.map(k=>60-k[2]);
+ const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+ let w=$('zoom').checked?Math.min(100,Math.max(24,xmax-xmin+12,(ymax-ymin+8)*1.8)):100,h=Math.min(60,w*.6);
+ let l=Math.max(0,Math.min(100-w,(xmin+xmax-w)/2)),t=Math.max(0,Math.min(60-h,(ymin+ymax-h)/2));
+ b.setAttribute('viewBox',[l,t,w,h].join(' '));
+ const scale=w/100;
+ let content='<image width="100" height="60" href="'+x.map+'"/>';
+ const circle=(a,c,r,s,u)=>'<circle cx="'+a+'" cy="'+(60-c)+'" r="'+r*scale+'" stroke="'+s+'" stroke-width="'+.22*scale+'" fill="'+u+'"/>';
+ for(const [a,c] of x.added)content+='<path d="M'+(a-.58*scale)+' '+(60-c)+'h'+1.16*scale+'m-'+.58*scale+' -'+.58*scale+'v'+1.16*scale+'" stroke="#96f8c0" stroke-width="'+.21*scale+'"/>';
+ for(let i=0,j=0;i<segment.length;i=j){
+  j=i+1;while(j<segment.length&&segment[j][0]===segment[i][0])j++;
+  let points=segment.slice(i,j).map(z=>z[1]+','+(60-z[2])).join(' ');
+  for(const [col,width] of [['#061424',.85],[segment[i][0]?'#76d3ff':'#ffa85a',.43]])content+='<polyline points="'+points+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="'+col+'" stroke-width="'+width*scale+'"/>';
+ }
+ for(const [a,c] of (q.hops||q.via))content+=circle(a,c,.48,'#ffe460','#102035');
+ for(const [z,label] of [[segment[0],pair?'U17.18':p.value],[segment.at(-1),pair?'U17.31':'主地']]){
+  const a=z[1],c=z[2],side=a>l+w*.72?-1:1;
+  content+=circle(a,c,.53,'white','#102035')+'<text x="'+(a+side*1.05*scale)+'" y="'+(60-c-.6*scale)+'" text-anchor="'+(side<0?'end':'start')+'" font-size="'+1.75*scale+'" font-weight="bold" stroke="#0b1628" stroke-width="'+.6*scale+'" fill="white" paint-order="stroke">'+label+'</text>';
+ }
+ b.innerHTML=content;
+ $('explain').textContent=pair?'两只地脚直线相距 6.50 mm。此路径的模型固定，切换测量模型只改变到主地的统计。':'最差地脚为 '+v.worst_pin+'。本模型中有 '+Object.keys(v.worse).length+' 个地脚比第二轮更远。';
+ $('results').innerHTML=all.map((e,i)=>{const a=e.info.models[m.value];return '<tr class="'+(i===current?'sel':'')+'">'+[e.label,fmt(sample(e).mm),fmt(a.p90),fmt(a.worst),a.over18_27,e.info.ground_vias+' / '+e.native.native.counts.vias,e.native.native.counts.bends].map(z=>'<td>'+z+'</td>').join('')+'</tr>'}).join('');
+ $('links').innerHTML='<a href="../attempts/'+x.tag+'/index.html">查看实际走线</a>　<a href="'+x.tag+'/access.json">三模型统计</a>　<a href="'+x.tag+'/measurements.json">局部测量</a>　<a href="../attempts/'+x.tag+'/result.json">原生与 CAM 回执</a>';
+ $('digest').textContent='PCB SHA-256　'+x.info.board;
+}
+p.onchange=m.onchange=$('zoom').onchange=draw;draw();
+</script></html>

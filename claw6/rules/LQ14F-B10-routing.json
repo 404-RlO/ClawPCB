@@ -1,0 +1,110 @@
+{
+  "id": "LQ14F-B10",
+  "scope": "Board centerlines in the named nets. Excludes pads, vertical delay and other nets across series resistors.",
+  "source": "benchmark/constraints/LQ14F.json",
+  "widths_mil": {
+    "GND": 9,
+    "VDD": 9,
+    "+1V5": 9,
+    "CAMV": 12,
+    "VDDA": 9,
+    "+2V8": 12,
+    "$2N1323": 12,
+    "$2N1700": 12,
+    "$2N2024": 12,
+    "$2N2348": 12,
+    "$1N965": 12,
+    "$1N6129": 12,
+    "$1N7582": 12,
+    "0": 20,
+    "DC": 20,
+    "LOAD": 20,
+    "OC1A": 32,
+    "OC2A": 32,
+    "OC3A": 32,
+    "OC4A": 32,
+    "OC1B": 32,
+    "OC2B": 32,
+    "OC3B": 32,
+    "OC4B": 32
+  },
+  "default_width_mil": 8,
+  "width_basis": "Trial geometry only. Verify load, copper weight, heat rise and impedance before production.",
+  "max_turn_deg": 45,
+  "short_mm": 0.4,
+  "match_groups": [
+    {
+      "nets": [
+        "USB_DN1",
+        "USB_DP1"
+      ],
+      "max_skew_mil": 10,
+      "source": "benchmark/constraints/LQ14F.json#diff_pairs",
+      "terminals": {
+        "USB_DN1": [
+          "R3.2",
+          "U17.44"
+        ],
+        "USB_DP1": [
+          "R4.2",
+          "U17.45"
+        ]
+      }
+    },
+    {
+      "nets": [
+        "USB_DN2",
+        "USB_DP2"
+      ],
+      "max_skew_mil": 10,
+      "source": "benchmark/constraints/LQ14F.json#diff_pairs",
+      "terminals": {
+        "USB_DN2": [
+          "R53.2",
+          "U20.2"
+        ],
+        "USB_DP2": [
+          "R52.2",
+          "U20.1"
+        ]
+      }
+    }
+  ],
+  "timing_review": [
+    {
+      "nets": [
+        "USART_TXD",
+        "USART_RXD"
+      ],
+      "action": "independent",
+      "reason": "No TX/RX matching requirement in LQ14F. Confirm mode before inferring any timing constraint."
+    },
+    {
+      "nets": [
+        "C_PCLK",
+        "D_DATA0",
+        "D_DATA1",
+        "D_DATA2",
+        "D_DATA3",
+        "D_DATA4",
+        "D_DATA5",
+        "D_DATA6",
+        "D_DATA7",
+        "C_HSYNC",
+        "C_VSYNC"
+      ],
+      "action": "review",
+      "reason": "Obtain camera and receiver setup/hold windows, clock edge, stack-up and propagation budget."
+    },
+    {
+      "nets": [
+        "SCK",
+        "MISO",
+        "MOSI",
+        "CS"
+      ],
+      "action": "review",
+      "reason": "Check clock rate, flight time and setup/hold budget. Do not auto-tune by name."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "B10-fixed-1",
+  "blank": "f9d2f7a946fed4e6c4109b0ffba3559e17c9c3c960f759aa851485492888d55e",
+  "rules": "aeddb9aff08029d6468169b86de7f2356f6096bcb1effd50f8dbe8f2f5c18ca6",
+  "nets": 108,
+  "parts": 125,
+  "pins": 68,
+  "matched_pairs": 2,
+  "reference": "general03/strict",
+  "sources": {
+    "bends": "H0",
+    "stairs": "V17",
+    "ground": "V17 (rounded up to 0.01 mm)",
+    "guard": "general03/strict"
+  },
+  "goals": {
+    "bends": 477,
+    "stairs": 11,
+    "short_between_bends": 13,
+    "p90_mm": 10.24,
+    "worst_mm": 18.27
+  },
+  "guard": {
+    "segments": 1233,
+    "short": 59,
+    "vias": 121,
+    "total_mm": 3268.2595,
+    "via_short": 20,
+    "all.hv_pct": 91.528,
+    "all.long_count": 3,
+    "all.long_mm": 9.4752,
+    "all.oblique_mm": 276.9029,
+    "all.longest_mm": 3.2527,
+    "all.excess_1mm": 35.5198,
+    "top.hv_pct": 89.254,
+    "top.long_count": 1,
+    "top.long_mm": 3.2527,
+    "top.oblique_mm": 209.5863,
+    "top.longest_mm": 3.2527,
+    "top.excess_1mm": 28.9433,
+    "bottom.hv_pct": 94.892,
+    "bottom.long_count": 2,
+    "bottom.long_mm": 6.2225,
+    "bottom.oblique_mm": 67.3166,
+    "bottom.longest_mm": 3.1113,
+    "bottom.excess_1mm": 6.5765
+  },
+  "grids": {
+    "normal": 0.05,
+    "fine": 0.025,
+    "no_shells": 0.05
+  },
+  "erosion": 0.04
+}

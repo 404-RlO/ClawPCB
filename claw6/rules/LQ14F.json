@@ -1,0 +1,128 @@
+{
+  "id": "LQ14F",
+  "track": "C",
+  "included_in_v1": false,
+  "files": {
+    "14F_EDA客观试题.pdf": "3b54cce120096acc940318ca0b94a737a414cd2ffe7feb3210d9edea654b97a7",
+    "14F_EDA设计试题.pdf": "3d40d6c036dd3e0fab6ca29c9a6c6202f53d8486c573dfaf43072d3a1e4648f4",
+    "LIB.zip": "39644590bf886d8769c3bf7fa8f3a4bddaf390756ec1d6a6a6ed92d67cb0d919",
+    "Project.zip": "bd91d68572528671bfb51ccc07963483daaadf2a67eb1dd55f56fc9cfa17636e"
+  },
+  "points": {
+    "symbol": 5,
+    "footprint": 5,
+    "schematic": 5,
+    "pcb": 70
+  },
+  "added_part": {
+    "ref": "U19",
+    "symbol": "DPV",
+    "footprint": "SOT_DPV",
+    "pin_names": [
+      "EN1",
+      "VIN",
+      "EN2",
+      "VOUT2",
+      "VSS",
+      "VOUT1"
+    ],
+    "pad_mm": [
+      1,
+      0.5
+    ],
+    "pitch_mm": 1,
+    "column_spacing_mm": 2.5,
+    "origin_pin": 1
+  },
+  "outline_mm": [
+    100,
+    60,
+    3
+  ],
+  "layers": 2,
+  "top_only": true,
+  "fixed_mm_deg": {
+    "DC1": [
+      10,
+      12,
+      180
+    ],
+    "CN11": [
+      34,
+      56,
+      180
+    ],
+    "CN5": [
+      54,
+      56,
+      180
+    ],
+    "FPC1": [
+      54,
+      5,
+      180
+    ],
+    "TP1": [
+      3,
+      3,
+      null
+    ],
+    "TP2": [
+      97,
+      3,
+      null
+    ],
+    "TP3": [
+      97,
+      57,
+      null
+    ],
+    "TP4": [
+      3,
+      57,
+      null
+    ]
+  },
+  "silk": {
+    "layer": "top",
+    "stroke_mil": 6,
+    "height_mil": 45
+  },
+  "pour": {
+    "layers": [
+      1,
+      2
+    ],
+    "net": "GND"
+  },
+  "min_width_mil": 8,
+  "clearance_mil": {
+    "track_track": 7,
+    "track_pad": 7,
+    "pad_pad": 7,
+    "pad_slot": 6,
+    "other": 8
+  },
+  "via_mil": {
+    "diameter_min": 25,
+    "drill_min": 15
+  },
+  "diff_pairs": [
+    [
+      "USB_DN1",
+      "USB_DP1"
+    ],
+    [
+      "USB_DN2",
+      "USB_DP2"
+    ]
+  ],
+  "max_skew_mil": 10,
+  "review": [
+    "U14 near CN5",
+    "CIN_1..4 and COUT_1..4 minimize vias to CN5",
+    "Differential pair spacing",
+    "DRC, full connectivity and actual GND copper after reopen",
+    "Export one native PCB and matching .enet"
+  ]
+}

@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claw6　首轮跨板盲测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f37;background:#f3f5f1;font:15px/1.6 'Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:auto;padding:26px 24px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:1px}h2{font-size:19px}.accent{color:#0d695b;font-weight:700}.mono{font:600 13px Consolas,monospace;letter-spacing:1px}small,.sub{color:#516975;font-size:13px}
+.flag{color:#864818;background:#ffedd9;padding:5px 12px;border-radius:5px;font-weight:600}
+section,aside{background:white;border:1px solid #dce3de;border-radius:14px;overflow:hidden}.wrap{overflow:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{border-bottom:1px solid #e7ebe5;padding:9px 13px}th{color:#516975;font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#f1f7ed}tr.selected{background:#e0f2ec}td button{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}button:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(318px,1fr);gap:16px}article{display:flex;flex-direction:column;background:#0e222e;color:white;border-radius:14px;min-width:0}
+nav{padding:14px;justify-content:flex-start;gap:7px}nav button{border:1px solid #3d555e;border-radius:6px;font-size:13px;padding:4px 10px}
+nav button[aria-pressed="true"]{background:#d6efe4;color:#1e433d}#layers{display:flex;flex-wrap:wrap;gap:6px}#svg{display:grid;place-items:center;flex:1}
+svg{width:100%;max-height:506px;display:block}article footer{font-size:12px;color:#d6e2e8;padding:12px 16px}aside{padding:20px}aside p{margin:8px 0;font-size:14px}hr{border:0;border-top:1px solid #dfe5e3;margin:14px 0}
+a{color:#07665f;text-underline-offset:4px}#links{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;font-size:14px}.muted{color:#586b74}
+#roles{font-size:13px;color:#445f6a;margin:5px 0}#roles div{padding:4px 0}#roles b{display:inline-block;min-width:100px;font-family:Consolas,monospace}
+#hash{overflow-wrap:anywhere;font:11px Consolas,monospace;color:#586b74}details{padding:12px 0;font-size:14px}summary{cursor:pointer;font-weight:bold}
+@media(max-width:910px){.grid{grid-template-columns:1fr}main{padding:12px}h1{font-size:26px}th,td{padding:7px 10px}article{min-height:360px}}
+</style></head>
+<body><main>
+<header><div><p class="mono accent">CLAW6　/　FIRST ASSEMBLY　01</p><h1>三块空板的第一次整板合并</h1></div><span class="flag">开发集 · 未作生产放行</span></header>
+<p class="sub">LQ16 练习网表 · 允许模块内自检 · 完整合并即冻结 · 表中数值取自首轮重开后的 KiCad 工程</p>
+<section class="wrap"><table><thead><tr><th>点击切换工程</th><th>难度</th><th>器件</th><th>理论连接</th><th>飞线</th><th>DRC 错误</th><th>警告</th><th>过孔</th><th>转折</th><th>线长 mm</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="grid"><article><nav><div id="layers"></div><label><input id="refs" type="checkbox"> 位号</label><label><input id="zoom" type="checkbox"> 局部放大</label></nav><div id="svg"></div><footer id="legend"></footer></article>
+<aside><h2 id="title"></h2><p id="focus"></p><div id="roles"></div><hr><h2>首轮检查</h2><p id="status"></p><p id="warnings"></p><p id="lim" class="muted"></p><div id="links"></div><div id="hash"></div></aside></div>
+<details><summary>测量范围和时间</summary><p id="time"></p>
+<p>只使用开发组空板。各 Agent 自行摆件与画线，主 Agent 确定分区、主件位置和公共连接。理论连接数按每个已命名网络的焊盘数减一求和，包含同一封装的多处接地点。飞线取重开后的全量连通计数，并交叉检查铺铜与重开两份原生报告。转折按焊盘、过孔以外的双线段连接计算。</p>
+<p>图中为各层 Gerber 的实际铜形简化显示，黑点表示镀孔。位号按元件中心叠加，不代表实际丝印。检查使用原题规则，未验证器件电气选型、阻抗、真实回流、3D、仿真或硬件。</p></details>
+</main>
+<script>
+const data=/*CASES*/[],el=id=>document.getElementById(id);
+let selected=data.length-1,layer='all';
+const colors={F:'#fcb273',B:'#6ab6fd',In1:'#6ddcc7',In2:'#c4a1ff'},labels={F:'顶层',B:'底层',In1:'内层 1',In2:'内层 2',all:'叠层'};
+function draw(){
+ const d=data[selected],m=d.metrics,root='work/'+d.id+'/',keys=Object.keys(d.copper.layers),all=['all',...keys];
+ el('rows').innerHTML=data.map((e,i)=>'<tr data-i="'+i+'" class="'+(selected===i?'selected':'')+'"><td><button>'+e.id+'　'+e.name+'</button></td>'+[e.level,e.metrics.parts,e.theoretical,e.metrics.unconnected,e.reopen.errors,e.reopen.warnings,e.metrics.vias,e.metrics.straight_bends,e.metrics.length_mm.toFixed(2)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ el('layers').innerHTML=all.map(k=>'<button data-layer="'+k+'" aria-pressed="'+(layer===k)+'">'+labels[k]+'</button>').join('');
+ const w=d.width,h=d.height;
+ const points=Object.entries(d.poses).map(([ref,[x,y]])=>[ref,x*.0254,y*.0254]);
+ let box=[-1,-1,w+2,h+2];
+ if(el('zoom').checked){
+   const xs=points.map(v=>v[1]),ys=points.map(v=>v[2]),x=Math.min(...xs)-4,y=Math.min(...ys)-4;
+   box=[x,y,Math.max(...xs)-x+4,Math.max(...ys)-y+4];
+ }
+ const fill=keys.slice().reverse().filter(k=>layer==='all'||k===layer).map(k=>'<g fill="'+colors[k]+'" opacity="'+(layer==='all'?.9:1)+'" fill-rule="evenodd">'+d.copper.layers[k].map(q=>'<path d="'+q+'"/>').join('')+'</g>').join('');
+ const holes=d.copper.holes.map(([x,y,z])=>'<circle cx="'+x+'" cy="'+y+'" r="'+z/2+'" fill="#06141d"/>').join('');
+ const refs=el('refs').checked?points.map(([r,x,y])=>'<text x="'+x+'" y="'+y+'" dominant-baseline="middle" text-anchor="middle" stroke="#06141d" stroke-width=".13" paint-order="stroke" fill="white" font-size=".57">'+r+'</text>').join(''):'';
+ el('svg').innerHTML='<svg role="img" aria-label="Gerber 铜层" viewBox="'+box.join(' ')+'"><rect width="'+w+'" height="'+h+'" rx="'+d.radius+'" stroke="#46656f" stroke-width=".065" fill="#15303e"/>'+fill+holes+refs+'</svg>';
+ el('legend').innerHTML=keys.map(k=>'<span style="color:'+colors[k]+'">● '+labels[k]+'</span>').join('　')+'　　 '+w.toFixed(2)+' × '+h.toFixed(2)+' mm　·　Gerber';
+ el('title').textContent=d.name+' · '+d.layers+' 层';
+ el('focus').textContent=d.focus;
+ el('roles').innerHTML=d.roles.map(([role,refs])=>'<div><b>'+role+'</b>'+refs+'</div>').join('');
+ el('status').textContent='KiCad '+d.version+' 全量飞线 '+m.unconnected+'，铺铜与重开 DRC 错误 '+d.refill.errors+' / '+d.reopen.errors+'。Gerber 检查 '+d.cam.probes+' 个焊盘，缺失 '+d.cam.missing.length+'、开路 '+d.cam.opens.length+'、短路 '+d.cam.shorts.length+'。';
+ el('warnings').textContent='丝印与开窗重叠 '+d.warnings.silk_over_copper+' 条，封装库缺失 '+d.warnings.lib_footprint_issues+' 条。'+(d.local_flags.length?'本地预筛还发现一处净距为 7.876 mil，低于内部建议的 8 mil。':'');
+ el('lim').textContent=d.limit;
+ el('time').textContent=d.id+' 从任务文件就绪到第一次整板冻结为 '+d.elapsed_seconds.toFixed(1)+' 秒，包括并行排队和工具开发。原生 DRC 阶段 '+d.tool_drc_seconds.toFixed(2)+' 秒。没有独立的模型用量和费用记录。';
+ el('links').innerHTML=[['open/board.kicad_pcb','打开 PCB'],['score.json','首轮成绩'],['grade/candidate/reopen.json','原生检查'],['grade/cam/cam.json','铜面检查'],['first/plan.json','模块任务']].map(([url,name])=>'<a href="'+root+url+'">'+name+'</a>').join('');
+ el('hash').textContent='PCB SHA256 '+d.pcb;
+}
+el('rows').onclick=e=>{const row=e.target.closest('tr');if(row){selected=Number(row.dataset.i);layer='all';draw()}};
+el('layers').onclick=e=>{if(e.target.dataset.layer){layer=e.target.dataset.layer;draw()}};
+el('refs').onchange=draw;el('zoom').onchange=draw;draw();
+</script></body></html>
