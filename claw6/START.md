@@ -1,6 +1,6 @@
 # Claw6 自动 PCB
 
-由主设计 Agent 读取板框、网络、原理图与约束，规划布局、确定公共通道并组织布线。程序负责量测、渲染、转录既定几何和验收。此目录独立于固件与 Wokwi 工作流。
+由主设计 Agent 读取板框、网络、原理图与约束，规划布局、确定公共通道并组织布线。程序负责量测、渲染、转录既定几何和验收。[查看工程图集](../docs/pcb-gallery.md) · [返回首页](../README.md)
 
 ## 入口
 
@@ -41,7 +41,7 @@ python -B -m unittest discover -s workflow/context
 对本地已有的任务目录执行以下命令，目录应包含 input/task.json 或 B10 的 parts.json。
 
 ~~~powershell
-python -B workflow/vision/dispatch.py <case-directory>
+python -B workflow/vision/dispatch.py "path/to/case"
 ~~~
 
 初筛统计器件、焊盘和至少连接两个焊盘的网络。参考线分别为 100、300 和 80，达到两条时建议分区设计。主设计师还要确认能否划分四个有明确交界的任务。脚本给出建议，实际调用独立 Agent 由总控执行。

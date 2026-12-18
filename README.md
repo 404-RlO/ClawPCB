@@ -2,67 +2,61 @@
   <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a>
 </p>
 
-# ClawPCB
+# ClawPCB · Claw6
 
-![Hardware CLAW · 国赛 LQ14F-B10 的双层布线](docs/assets/hardware-claw.png)
+**让 AI 读懂原理图，决定元件放在哪里、每条线怎么走，再由独立的 Agent 审查整板。**
 
-<p align="center">
-  <b>让 AI 参与画板，也让每一次改线都有据可查。</b>
-</p>
-<p align="center">
-  <a href="claw6/START.md"><b>自动 PCB</b></a>　 / 　
-  <a href="docs/pcb-gallery.md"><b>工程图集</b></a>　 / 　
-  <a href="FIRMWARE.md"><b>固件开发</b></a>　 / 　
-  <a href="claw6/workflow/vision/DISPATCH.md"><b>Agent 分工</b></a>
-</p>
+[Claw6 设计流程](claw6/START.md)　·　[工程图集](docs/pcb-gallery.md)　·　[实验结果](experiments/README.md)　·　[数据集](datasets/README.md)
 
-[Claw5](claw5/README.md) 用算法自动摆件、布线。[Claw6](claw6/START.md) 让 AI 从原理图出发，比较布局方案，决定每段走线，再用程序量测和独立终审检查结果。
+[![Claw6 设计的 LQ14F-B10 双层板 R5。青色为顶层，蓝色为底层，金色为焊盘与过孔。点击查看工程图集。](docs/assets/b10-routing.png)](docs/pcb-gallery.md)
 
-为什么换方法？在同一块 B10 上，Claw5 固定摆位后能通过 **28/28** 项检查。让算法连摆位一起决定，飞线仍为零，却只通过 **15/28** 项。我们于是把布局和走线交给 AI 一起考虑，保留原来的验收标准。
+<p align="center"><sub>Claw6 · LQ14F-B10 R5　|　100 × 60 mm　|　双层　|　125 个器件　|　108 个网络　|　图中隐藏铺铜</sub></p>
 
-[实验结果与 Token 对比](experiments/README.md) · [合并数据集](datasets/README.md) · [Skill 如何更新](claw6/START.md#skill)
+## 28 项检查都通过了，为什么还要改线？
 
-## 一块板，28 项全过，还要改吗？
+B10 用来对比同一块板的布线和终审效果，不计入从原理图开始的新板训练。上图是终审返修稿 R5。上一稿 R4 已经做到 **零飞线、零 DRC 错误**，28 项数值检查也全部通过。但审查员从 USB2 接口一路追到芯片，发现等长检查只覆盖了串联电阻之后的部分。电阻之前，差分对中只有一条线换了层。
 
-国赛板 LQ14F-B10 第四次返修后，飞线和 DRC 错误都已清零，28 项数值检查也全部通过。独立审查员从 USB2 接口往芯片逐段追线，发现等长检查只覆盖了串联电阻之后的部分。**连接器到电阻之间，一条数据线还在单独换层。**
+设计组旋转两颗串联电阻，让两条数据线都留在顶层，把省下的两个过孔用在接地上。整板多走了 13.50 mm，换来了以下改善。
 
-设计组转动了两颗电阻，让两条数据线都走顶层。省下的两个过孔用在了接地上。
-
-[![国赛板 R5 布线图。青色为顶层，蓝色为底层，金色为焊盘和过孔。点击查看工程图集](docs/assets/b10-routing.png)](docs/pcb-gallery.md)
-
-<p align="center"><sub>LQ14F-B10 · 100 × 60 mm · 双层 · 125 个器件 · 108 个网络 · 隐藏铺铜的走线视图</sub></p>
-
-| 同一块板的两次提交 | 自审稿 R4 | 终审返修稿 R5 |
+| 同一块板 | 自审稿 R4 | 终审返修稿 R5 |
 | :-- | --: | --: |
-| USB2 串阻前单边换层过孔 | 2 | **0** |
+| USB2 接口到串阻的单边换层过孔 | 2 | **0** |
 | C50 地脚到主地的铜面路径 | 13.22 mm | **3.31 mm** |
-| 相机时钟最长参考地缺口 | 15.21 mm | **8.44 mm** |
-| 全板走线长度 | 2,850.52 mm | 2,864.02 mm |
+| 相机时钟下方最长参考地缺口 | 15.21 mm | **8.44 mm** |
 
-这次返修多用了 13.50 mm 走线。丝印重叠仍未解决，继电器隔离、装配和实物性能尚待验证。**R5 是实验稿，未放行生产。**
+**R5 仍是实验稿。** 丝印重叠尚未解决，继电器隔离、装配和实物性能仍待验证。[放大查看晶振护地和铜层细节 →](docs/pcb-gallery.md)
 
-[放大查看双晶振护地与 P096 装配对照 →](docs/pcb-gallery.md)
+## Claw6 怎么画一块板
 
-## 从哪里开始
+主设计师从原理图梳理电源、接口、关键网络和回流路径，先比较多套[整体布局](claw6/workflow/fullopt2/README.md)，再决定摆件、走线和铺铜。工具负责转录几何、渲染和量测。设计组封存自审稿后，独立审查员只拿到设计文件、约束和检查结果，返修后再复查。
 
-| 想做什么 | 入口 |
-| :-- | :-- |
-| **让 Agent 画一块 PCB** | [Claw6 上手指南](claw6/START.md) · [布局候选比较](claw6/workflow/fullopt2/README.md) · [局部看图](claw6/workflow/vision/README.md) |
-| **研究多 Agent 协作** | [分工与终审规则](claw6/workflow/vision/DISPATCH.md) · [查看分流代码](claw6/workflow/vision/dispatch.py) |
-| **在 VS Code 里开发 ESP32 固件** | [安装与使用](FIRMWARE.md) · [器件目录](configs/hardware_catalog.json) · [Codex 插件](docs/codex-plugin.md) |
+### 单个 Agent 画整板，还是四区并行？
 
-### 自动 PCB · Claw6
+[分流脚本](claw6/workflow/vision/dispatch.py)统计器件、焊盘和至少连接两个焊盘的命名网络。三条参考线分别是 **100 个器件、300 个焊盘、80 个网络**。达到其中至少两条，脚本就建议分区。主设计师在布线前核对能否划出四个独立工作区，记录选择理由。
 
-简单板采用 **1＋1**，一个 Agent 整板设计，另一个独立终审。能划分出四个明确工作区的复杂板采用 **1＋4＋1**，主设计师负责公共走线，四名设计者并行处理各区，最后由新上下文的审查员复核封存稿。
+| [分工方式](claw6/workflow/vision/DISPATCH.md) | 设计 | 终审 |
+| :-- | :-- | :-- |
+| **1＋1** | 一名设计师负责整板，适合区域紧密耦合的设计 | 一名独立审查员 |
+| **1＋4＋1** | 主设计师负责公共通道和跨区连接，四名设计者并行处理各区 | 一名独立审查员 |
 
-新克隆仓库后，可以用 Python 3.11 或更高版本跑分流测试，无需题库或 EDA 软件。
+### 局部看图能省多少 Token？
 
-~~~powershell
+返修时，Claw6 [比较两版渲染图](claw6/workflow/vision/README.md)，截取变化区域并保留周边走线。终审仍看整板。P096 的两次完整运行中，局部看图组回传的图更多，但总像素更少。未缓存输入加输出从 639,647 降到 579,177，**少了 9.45%**，耗时增加 6.8 分钟。每组只完成一次。如果把另一次取消的尝试也算上，局部看图组反而多用了 Token。[查看对照口径](experiments/README.md)
+
+### 上一批的经验怎么用到下一批？
+
+[Skill 更新程序](claw6/workflow/fullopt2/global_skill.py)从冻结的开发记录提取重复问题。同一块板出现多次间距错误，只记一次。如果另一块层数相同的板也遇到这个问题，系统就会把它列为优先提醒的候选。下一批每题最多带两条提示，合计不超过 240 个字符。长期没有重现的问题会逐步退出。[查看更新规则和验证范围](claw6/START.md#skill)
+
+## 在本地试一下分流
+
+在仓库根目录用 Python 3.11 或更高版本运行。测试使用合成输入，无需 EDA 软件或私有题库，也不会启动设计任务。
+
+~~~sh
 python -B claw6/workflow/vision/test_dispatch.py
 ~~~
 
-### 固件开发 · Hardware-CLAW 2
+[更多离线测试与实板运行条件](claw6/START.md) · [题库划分与公开范围](datasets/README.md)
 
-在 VS Code 里描述需求，分两次确认硬件清单和接线，再由 Agent 生成固件并编译。已配置环境的用户可按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，执行 **Hardware-CLAW 2: 打开 Agent 页面**。仿真通过官方 Wokwi 插件启动，图形和行为由用户核对。
+## 对照实验 · Claw5
 
-[固件完整使用说明](FIRMWARE.md) · [项目路线图](docs/planning/Hardware_CLAW2_Roadmap.md) · [开发文档](docs/README.md)
+同一块 B10 上，[Claw5 自动布线](claw5/README.md)在固定摆位时通过 **28/28** 项检查，自动重摆后通过 **15/28** 项。Claw6 R5 通过 **28/28** 项，走线更短，但转折比固定摆位组更多。各次实验的起点与迭代次数不同，结果只代表这块板。[查看同一套规则下的四次提交](experiments/b10.csv)

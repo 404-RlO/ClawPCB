@@ -1,6 +1,6 @@
 # 两代共用的 PCB 数据集
 
-本地题库统一放在 `PCB数据集/`。Claw5 和 Claw6 保留各自的输入格式与任务边界，分类索引用题号关联。工作流在 [Claw5](../claw5/README.md) 和 [Claw6](../claw6/START.md)，实际跑过的结果见[实验记录](../experiments/README.md)。
+本地题库统一放在 `PCB数据集/`。Claw5 和 Claw6 保留各自的输入格式与任务边界，分类索引用题号关联。[Claw6](../claw6/START.md) 使用整板设计题，[Claw5](../claw5/README.md) 提供自动布线对照。实测结果见[实验记录](../experiments/README.md)。
 
 | 按题号统计 | 数量 |
 | --- | ---: |

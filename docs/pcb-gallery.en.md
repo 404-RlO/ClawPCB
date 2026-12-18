@@ -2,13 +2,13 @@
   <a href="pcb-gallery.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong>
 </p>
 
-# Board gallery
+# Claw6 board gallery
 
 [Back to the English homepage](../README.en.md) · [Claw6 workflow](../claw6/START.md)
 
 ## 01　LQ14F-B10 · Two-layer routing
 
-The cover and the view below use the actual R5 coordinates for components, pads, vias and traces. Teal shows the top layer, blue the bottom layer, and gold the pads and vias. Copper pours are hidden to make individual traces easier to follow. Open the full image to read the component labels.
+The view below uses the actual R5 coordinates for components, pads, vias and traces. Teal shows the top layer, blue the bottom layer, and gold the pads and vias. Copper pours are hidden to make individual traces easier to follow. Open the full image to read the component labels.
 
 [![Full routing view of both LQ14F-B10 layers](assets/b10-routing.png)](assets/b10-routing.png)
 

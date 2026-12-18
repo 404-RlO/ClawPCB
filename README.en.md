@@ -2,71 +2,61 @@
   <a href="README.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong>
 </p>
 
-# ClawPCB
+# ClawPCB · Claw6
 
-![Hardware CLAW · Two-layer routing on the LQ14F-B10 competition board](docs/assets/hardware-claw.png)
+**AI agents read the schematic, place components and route the board. An independent reviewer then checks the entire design.**
 
-<p align="center">
-  <b>Design PCBs with AI agents. See what changed and why.</b>
-</p>
-<p align="center">
-  <a href="claw6/START.md"><b>PCB design</b></a> &nbsp; / &nbsp;
-  <a href="docs/pcb-gallery.en.md"><b>Board gallery</b></a> &nbsp; / &nbsp;
-  <a href="FIRMWARE.md"><b>Firmware</b></a> &nbsp; / &nbsp;
-  <a href="claw6/workflow/vision/DISPATCH.md"><b>Agent roles</b></a>
-</p>
+[Claw6 workflow](claw6/START.md) · [Board gallery](docs/pcb-gallery.en.md) · [Experiments](experiments/README.md) · [Dataset](datasets/README.md)
 
-ClawPCB compares two ways to design a board. [Claw5](claw5/README.md) automates placement and routing. [Claw6](claw6/START.md) gives agents control of placement and individual routes, then checks the result with scripts and independent review.
+[![Claw6 routing on the LQ14F-B10 R5. Teal shows the top layer, blue the bottom layer, and gold the pads and vias. Open the board gallery.](docs/assets/b10-routing.png)](docs/pcb-gallery.en.md)
 
-On B10, the Claw5 router passed **28 of 28** checks with a fixed layout. When the workflow also chose component positions, it passed **15 of 28** despite connecting every net. That gap motivated the move to agent-led layout and routing.
+<p align="center"><sub>Claw6 · LQ14F-B10 R5 &nbsp;|&nbsp; 100 × 60 mm &nbsp;|&nbsp; 2 layers &nbsp;|&nbsp; 125 components &nbsp;|&nbsp; 108 nets &nbsp;|&nbsp; Copper pours hidden</sub></p>
 
-[Experiment results](experiments/README.md) · [Shared dataset](datasets/README.md) · [Skill updates](claw6/workflow/fullopt2/global_skill.py)
+## All 28 checks passed. Why reroute the board?
 
-## All 28 checks passed. Why change the board?
+B10 is a routing and review case study. It is excluded from the new schematic-first training count. The board above is revision R5. The previous revision had **zero unrouted connections and zero DRC errors** and passed all 28 numerical checks. But when the reviewer traced USB2 from the connector to the chip, they found a gap in the length check. It covered only the traces after the series resistors. Before the resistors, just one line of the differential pair changed layers.
 
-By revision R4, the LQ14F-B10 competition board had no unrouted connections, no design rule errors and a clean sweep of all 28 numerical checks. Then an independent reviewer followed the USB2 data pair from the connector to the chip.
+The designers rotated both resistors to keep the pair on the top layer and put the two freed vias to work on ground connections. Total trace length increased by 13.50 mm.
 
-The length check covered only the section from the series resistors to the chip. **Between the connector and the resistors, one trace switched layers twice while the other stayed on top.**
-
-The designers rotated both resistors so the entire pair could run on the top layer. That freed up two vias for ground connections.
-
-[![R5 routing view. Teal traces are on top, blue traces on the bottom, and pads and vias are gold. Open the board gallery.](docs/assets/b10-routing.png)](docs/pcb-gallery.en.md)
-
-<p align="center"><sub>LQ14F-B10 · 100 × 60 mm · 2 layers · 125 components · 108 nets · Copper pours hidden</sub></p>
-
-| Measurement | R4 · Before independent review | R5 · After revisions |
+| B10 measurement | R4 · Self-review | R5 · After independent review |
 | :-- | --: | --: |
-| Vias on just one USB2 trace before the series resistors | 2 | **0** |
-| Copper path from C50’s ground pad to the main ground plane | 13.22 mm | **3.31 mm** |
-| Longest gap in the camera clock’s ground reference | 15.21 mm | **8.44 mm** |
-| Total trace length | 2,850.52 mm | 2,864.02 mm |
+| Vias on one USB2 line before the resistors | 2 | **0** |
+| Copper path from C50 ground pad to main ground | 13.22 mm | **3.31 mm** |
+| Longest gap in reference ground under the camera clock | 15.21 mm | **8.44 mm** |
 
-The changes added 13.50 mm of routing. Silkscreen overlaps remain, and relay isolation, assembly and hardware performance still need verification. **R5 is an experimental design and has no production approval.**
+**R5 remains an experimental board.** Silkscreen overlaps remain open. Relay isolation, assembly and physical performance still need verification. [Inspect the crystal guards and copper layers →](docs/pcb-gallery.en.md)
 
-[Explore the crystal guard traces and compare the P096 layouts →](docs/pcb-gallery.en.md)
+## How Claw6 designs a board
 
-## Get started
+The lead designer maps power, interfaces, critical nets and return paths from the schematic, then compares [alternative floorplans](claw6/workflow/fullopt2/README.md) before placing parts, routing traces and pouring copper. Tools record geometry, render views and take measurements. A separate reviewer examines a frozen design, its constraints and check results, then reviews the revisions.
 
-| Goal | Resources |
-| :-- | :-- |
-| **Design a PCB with agents** | [Claw6 guide](claw6/START.md) · [Compare layouts](claw6/workflow/fullopt2/README.md) · [Review board regions](claw6/workflow/vision/README.md) |
-| **Explore multi-agent collaboration** | [Roles and review checklist](claw6/workflow/vision/DISPATCH.md) · [Team selection code](claw6/workflow/vision/dispatch.py) |
-| **Develop ESP32 firmware in VS Code** | [Setup and usage](FIRMWARE.md) · [Component catalog](configs/hardware_catalog.json) · [Codex plugin](docs/codex-plugin.md) |
+### One designer or four parallel regions?
 
-The homepage and gallery are available in English and Simplified Chinese. The detailed guides are in Chinese.
+The [dispatch script](claw6/workflow/vision/dispatch.py) recommends a team when the design meets at least two thresholds of **100 components, 300 pads and 80 named nets with multiple pads**. Before routing, the lead checks whether four regions can work independently and records the decision.
 
-### PCB design · Claw6
+| [Mode](claw6/workflow/vision/DISPATCH.md) | Design | Review |
+| :-- | :-- | :-- |
+| **1 + 1** | One agent owns the entire board when regions are tightly coupled. | One independent reviewer |
+| **1 + 4 + 1** | The lead routes shared corridors and connections between regions. Four agents handle the regions in parallel. | One independent reviewer |
 
-For simpler boards, **1 + 1** pairs one designer with an independent reviewer. When a board splits naturally into four regions, **1 + 4 + 1** assigns shared routing to a lead designer while four agents work in parallel. A reviewer with a fresh context then examines a frozen copy of the design.
+### Do local views save tokens?
 
-In a fresh clone, run the team selection test with Python 3.11 or later. It requires no benchmark data or EDA tools.
+Claw6 [compares two renders](claw6/workflow/vision/README.md) and shows changed regions with surrounding traces during revisions. Final review still covers the entire board. On P096, the regional approach returned more images but fewer pixels. Uncached input plus output dropped from 639,647 to 579,177 tokens **(9.45%)** and runtime increased by 6.8 minutes. Each approach completed one run. Including a cancelled attempt put the regional approach above baseline in tokens. [See the measurements](experiments/vision.csv)
 
-~~~powershell
+### What carries over to the next batch?
+
+The [Skill updater](claw6/workflow/fullopt2/global_skill.py) extracts recurring issues from frozen development records. Repeated clearance errors count once per board. A recurrence on another board with the same layer count can promote the lesson to an active reminder. Each new task gets at most two hints in 240 characters. Unused lessons decay and expire. [Update rules and validation scope](claw6/START.md#skill)
+
+## Try the dispatcher
+
+Run this synthetic check from the repository root with Python 3.11 or later. It requires no EDA software or private data and launches no design agents.
+
+~~~sh
 python -B claw6/workflow/vision/test_dispatch.py
 ~~~
 
-### Firmware · Hardware-CLAW 2
+[Offline checks and full-board prerequisites](claw6/START.md) · [Dataset splits](datasets/README.md)
 
-Describe your project in VS Code. Confirm the hardware list first and the wiring second. The agent then generates and compiles the firmware. After setup, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> and run **Hardware-CLAW 2: 打开 Agent 页面** (Open Agent Page). The official Wokwi extension launches the simulation so you can check the display and behavior yourself.
+## Baseline · Claw5
 
-[Firmware guide](FIRMWARE.md) · [Project roadmap](docs/planning/Hardware_CLAW2_Roadmap.md) · [Developer docs](docs/README.md)
+On B10, the [Claw5 autorouter](claw5/README.md) passed **28/28** checks with fixed placement and **15/28** after automatic placement. Claw6 R5 passed **28/28** with shorter traces but more bends than the fixed-placement baseline. Starting conditions and iteration counts varied, so this comparison is specific to B10. [Compare all four submissions](experiments/b10.csv)

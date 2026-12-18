@@ -1,39 +1,31 @@
+# Local environments, toolchains and generated files
 .local/
+.venv/
 __pycache__/
 *.pyc
+*.egg-info/
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/build/
+/dist/
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credentials and private configuration
 .env
 .env.*
-configs/*.local.json
-configs/**/*.local.json
-*.vsix
-.venv/
-workspace/
-
-# Credentials and private keys
+*.local.json
 *.dpapi
 *.pem
 *.key
 *.pfx
 *.p12
 
-# Dependency caches and generated packages
-node_modules/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-*.egg-info/
-/build/
-/dist/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# OS files
-.DS_Store
-Thumbs.db
-Desktop.ini
-
-# Local research data and private evidence
+# Local PCB data, review caches and experiment evidence
 /PCB数据集/
 /PCB研究/
 /实验文档/

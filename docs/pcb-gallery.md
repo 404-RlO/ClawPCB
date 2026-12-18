@@ -2,13 +2,13 @@
   <strong>简体中文</strong> &nbsp;·&nbsp; <a href="pcb-gallery.en.md">English</a>
 </p>
 
-# 工程图集
+# Claw6 工程图集
 
 [返回首页](../README.md)　 / 　[查看 Claw6 工作流](../claw6/START.md)
 
 ## 01　LQ14F-B10 · 双层布线
 
-封面和下图都按 R5 的实际器件位置、焊盘、过孔与走线坐标绘制。青色为顶层，蓝色为底层，金色为焊盘和过孔。为便于追线，图中隐藏了铺铜。点击原图可查看位号。
+下图按 R5 的实际器件位置、焊盘、过孔与走线坐标绘制。青色为顶层，蓝色为底层，金色为焊盘和过孔。为便于追线，图中隐藏了铺铜。点击原图可查看位号。
 
 [![LQ14F-B10 双层走线全图](assets/b10-routing.png)](assets/b10-routing.png)
 
