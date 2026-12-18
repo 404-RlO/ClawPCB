@@ -1,5 +1,7 @@
 # Hardware-CLAW 2 · 硬件协商版（0.2）
 
+[Claw6 自动 PCB](claw6/START.md) · 布局布线、分区协作、独立终审与验证工具
+
 VS Code 需求讨论 → 用户确认硬件 → 用户确认接线 → LangChain / DeepSeek生成固件 → ESP-IDF → 官方 Wokwi 插件。
 
 主 Agent 已接入，默认 `deepseek-v4-pro`、思考开启、`reasoning_effort=high`，不额外设置输出token上限（省略`max_tokens`，使用DeepSeek服务端默认），不自动重试。Codex 的 DS 委派和这个主 Agent 相互独立。原 project_claw 保留。

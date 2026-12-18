@@ -1,0 +1,21 @@
+{
+  "power": "直流输入、稳压、指示与隔离电源。与 relay 明确 LOAD 和独立 0 网的交接。",
+  "usb": "两个 USB 入口及串阻。保留成对走线，按规则核对到芯片的两段长度差。",
+  "serial": "USB_CTRL、USART_TXD、USART_RXD。",
+  "relay": "四路继电器、驱动及接线端子。先完成一路并复核间距，再映射其余三路。",
+  "io": "IO_CTRL1–4 的跨区引线。",
+  "clock": "双晶振、负载电容及护地，M_LX1/2、M_HX1/2 走顶层且不打信号孔。",
+  "sensor": "电容传感器及八条 CIN/COUT，保留本地供电和控制接口。",
+  "control": "主控至传感区的 M_ALERT、S_RESET#、M_SDA、M_SCL。",
+  "camera": "摄像头电源、滤波、上拉，和 video 协商复位及掉电接口。",
+  "data": "D_DATA0–3。",
+  "video": "D_DATA4–5、C_CLK、C_PWDN、C_RST。",
+  "sync": "C_HSYNC、C_VSYNC。",
+  "fast": "C_PCLK、D_DATA6–7。",
+  "spi": "存储器、SPI 及本地供电。",
+  "lcd": "LCD_CS、LCD_CD、LCD_RST、LCD_BLK。",
+  "core": "主控去耦、模拟电源、复位、后备电池、调试和指示灯。",
+  "bus": "跨区 DC 和 VDD 干线，协调各区电源接口。",
+  "ground": "必要 GND 连接、接地孔及复铺后修补。",
+  "i2c": "协调 M_SCL、M_SDA 在传感分支与 FPC1 之间的交接。"
+}

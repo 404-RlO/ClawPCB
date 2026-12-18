@@ -1,0 +1,217 @@
+{
+  "version": "claw6-b10-v1",
+  "parts": {
+    "bus": [],
+    "camera": [
+      "C45",
+      "C46",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C51",
+      "C52",
+      "C55",
+      "C56",
+      "L6",
+      "R44",
+      "R45",
+      "R57",
+      "R58",
+      "U19"
+    ],
+    "clock": [
+      "C33",
+      "C34",
+      "C36",
+      "C37",
+      "R27",
+      "U12",
+      "X1"
+    ],
+    "control": [],
+    "core": [
+      "C16",
+      "C28",
+      "C29",
+      "C30",
+      "C31",
+      "C32",
+      "C38",
+      "C43",
+      "CN10",
+      "D5",
+      "D6",
+      "L4",
+      "LED2",
+      "LED3",
+      "LED4",
+      "R21",
+      "R22",
+      "R38",
+      "R39",
+      "R46",
+      "R47",
+      "R48"
+    ],
+    "data": [],
+    "fast": [],
+    "ground": [],
+    "i2c": [],
+    "io": [],
+    "lcd": [],
+    "power": [
+      "C1",
+      "C11",
+      "C24",
+      "C25",
+      "C26",
+      "C3",
+      "C4",
+      "C6",
+      "D7",
+      "LED5",
+      "R49",
+      "U21",
+      "U4"
+    ],
+    "relay": [
+      "CN1",
+      "CN2",
+      "CN3",
+      "CN4",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "K1",
+      "K2",
+      "K3",
+      "K4",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R17",
+      "R18",
+      "R19",
+      "R20",
+      "R9",
+      "U3",
+      "U5",
+      "U6",
+      "U7"
+    ],
+    "sensor": [
+      "C39",
+      "C40",
+      "R28",
+      "R29",
+      "U14"
+    ],
+    "serial": [],
+    "spi": [
+      "C35",
+      "U13"
+    ],
+    "sync": [],
+    "usb": [
+      "C53",
+      "C54",
+      "D8",
+      "D9",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R50",
+      "R51",
+      "R52",
+      "R53",
+      "R54",
+      "R55",
+      "R56",
+      "U20",
+      "USB1",
+      "USB2"
+    ],
+    "video": []
+  },
+  "roles": {
+    "power": [
+      "power"
+    ],
+    "usb": [
+      "usb",
+      "serial"
+    ],
+    "relay": [
+      "relay",
+      "io"
+    ],
+    "clock": [
+      "clock"
+    ],
+    "sensor": [
+      "sensor",
+      "control"
+    ],
+    "camera": [
+      "camera",
+      "data",
+      "video",
+      "sync",
+      "fast"
+    ],
+    "display": [
+      "spi",
+      "lcd"
+    ],
+    "lead": [
+      "core",
+      "bus",
+      "ground",
+      "i2c"
+    ]
+  },
+  "repair": {
+    "relay": [
+      "relay",
+      "io"
+    ],
+    "camera": [
+      "camera",
+      "data",
+      "video",
+      "sync"
+    ],
+    "left": [
+      "usb",
+      "serial",
+      "core",
+      "clock",
+      "sensor",
+      "control"
+    ],
+    "display": [
+      "spi",
+      "lcd"
+    ],
+    "fastbus": [
+      "fast"
+    ],
+    "lead": [
+      "power",
+      "bus",
+      "ground",
+      "i2c"
+    ]
+  }
+}

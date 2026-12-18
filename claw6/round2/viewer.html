@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claw6 · 国赛板两轮对照</title>
+<style>
+*{box-sizing:border-box}body{background:#091320;color:#edf4fa;font:14px/1.5 "Microsoft YaHei",sans-serif;margin:0 auto;max-width:1640px;padding:1.4rem 2.3vw}header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;margin-bottom:16px}h1{font:650 22px/1.3 "Microsoft YaHei",sans-serif;margin:0}h1 span{color:#86dbc5}button,select{font:inherit;color:#eef6ff;background:#152738;border:1px solid #34485e;border-radius:6px;padding:6px 11px;cursor:pointer}button:hover,select:hover{border-color:#83cdbb}button.active{color:#071c22;background:#8bdfcb;border-color:#8bdfcb;font-weight:700}
+#stats{font-variant-numeric:tabular-nums;color:#b0c7dc;gap:20px}b{color:#fff;font-size:17px}#stats .warn b{color:#ffd76c}#stats .good b{color:#92ebc7}
+nav{border-top:1px solid #25374b;padding:13px 0;gap:10px}label{cursor:pointer}input{accent-color:#89dac5;vertical-align:middle;margin-right:4px}
+main{position:relative;overflow:hidden;border:1px solid #31475e;border-radius:9px}svg{display:block;max-height:75vh;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
+svg text{pointer-events:none}svg [data-n]{cursor:crosshair}.plane{display:none;pointer-events:none}#v0{display:none}
+#zoom{position:absolute;right:12px;bottom:10px;display:flex;gap:5px}#zoom button{padding:3px 10px;font-size:17px}
+footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}footer button{font-size:13px;padding:4px 9px}small,p,footer{color:#9fb5c9}small{font-size:12.5px}p{margin:10px 0}#msg{color:#cbe3f5}
+@media(max-width:750px){body{font-size:12px}h1{font-size:17px}button,select{padding:4px 6px}#stats{gap:9px}#stats b{font-size:14px}nav{gap:7px}}
+</style>
+<header><div class="row"><h1><span>Claw6</span>　国赛板 B10</h1><button id="first">第一轮</button><button id="last" class="active">第二轮</button></div><div class="row" id="stats"></div></header>
+<nav><select id="zone" aria-label="区域"></select><select id="mod" aria-label="模块"><option value="">全部模块</option></select><select id="net" aria-label="网络"><option value="">全部网络</option></select>
+<select id="layer" aria-label="层"><option value="0">双层走线</option><option value="1">顶层</option><option value="2">底层</option></select><label><input type="checkbox" id="pour">地铜</label><label><input type="checkbox" id="refs" checked>位号</label><label style="color:#f8fc7c"><input type="checkbox" id="rats" checked>飞线</label><label style="color:#fa86a4"><input type="checkbox" id="drc" checked>器件间距</label><button id="reset">复位</button></nav>
+<main><!--BOARD--><div id="zoom"><button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">+</button></div></main>
+<footer id="opens"></footer><p id="msg"></p>
+<small>点选铜线查看网络，滚轮缩放，拖动画布。切换轮次保留视区。橙色为顶层，蓝色为底层，黄虚线为原生飞线，粉线连接原生间距报错器件。地铜按复开后的 POURED 绘制，焊盘、孔与位号为示意。仅供实验复核。</small>
+<script>
+const stats=/*STATS*/null,mods=/*MODS*/null,by=id=>document.getElementById(id),svg=document.querySelector('svg'),net=by('net'),mod=by('mod'),layer=by('layer'),zone=by('zone');
+const regions={'整板':[-1,-1,102,62],'主控扇出':[30,17,30,20],'摄像头与 FPC':[40,33,25,28],'USB 差分':[0,16,46,25],'供电输入':[0,41,26,19],'继电器':[56,6,45,55],'双晶振':[31,32,16,14],'显示与传感':[21,3,43,23]};
+for(const k in regions)zone.add(new Option(k,k));for(const [k,v] of Object.entries(mods))mod.add(new Option(v,k));
+Object.keys(stats[1].net).sort().forEach(k=>net.add(new Option(k,k)));
+let idx=1,box=regions['整板'].slice(),drag=null,pan=false;
+function view(a){box=a;svg.setAttribute('viewBox',a.join(' '))}
+function zoom(f,px=box[0]+box[2]/2,py=box[1]+box[3]/2){if(box[2]*f>115)return view(regions['整板'].slice());if(box[2]*f<3)return;view([px+(box[0]-px)*f,py+(box[1]-py)*f,box[2]*f,box[3]*f])}
+function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+svg.onwheel=e=>{e.preventDefault();let p=point(e);zoom(e.deltaY>0?1.24:1/1.24,p.x,p.y)};
+svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,box.slice(),svg.getScreenCTM().a,e.target.closest('[data-n]')?.dataset.n];svg.setPointerCapture(e.pointerId);pan=false};
+svg.onpointermove=e=>{if(!drag)return;const [x,y,b,k]=drag,dx=e.clientX-x,dy=e.clientY-y;if(!pan&&Math.hypot(dx,dy)<4)return;pan=true;view([b[0]-dx/k,b[1]-dy/k,b[2],b[3]])};
+svg.onpointerup=()=>{if(!pan&&drag?.[4]){net.value=drag[4]===net.value?'':drag[4];mod.value='';redraw()}drag=null};svg.onpointercancel=()=>drag=null;
+function redraw(){
+ const a=stats[idx],v=by('v'+idx),l=+layer.value;
+ by('first').classList.toggle('active',!idx);by('last').classList.toggle('active',!!idx);
+ by('v'+(1-idx)).style.display='none';v.style.display='inline';
+ by('stats').innerHTML=[['飞线',a.lines],['DRC',a.drc],['间距',a.spacing],['过孔',a.vias],['转折',a.bends],['线长',a.total_mm.toFixed(1)+' mm']].map(([t,val],i)=>'<span class="'+(i<3?(val?'warn':'good'):'')+'">'+t+' <b>'+val+'</b></span>').join('');
+ v.querySelectorAll('.plane').forEach(e=>{e.style.display=by('pour').checked&&e.classList.contains('p'+(l||1))?'inline':'none';e.style.opacity=net.value||mod.value?'.34':'1'});
+ v.querySelectorAll('[data-l]').forEach(e=>{const d=e.dataset,j=+d.l,show=j===4?by('refs').checked:j===5?by('rats').checked:j===6?by('drc').checked:!l||j===0||j===3||j===l;
+ e.style.display=show?'inline':'none';let dim=net.value&&d.n!==net.value||mod.value&&d.m!==mod.value;
+ e.style.opacity=dim?(j==4?'.4':'.08'):j===0&&l===2&&d.side==='1'?'.15':'1'});
+ let n=net.value,obj=a.net[n];
+ by('msg').textContent=n?n+'　'+obj.pins+' 个焊盘 · '+obj.mm.toFixed(2)+' mm 走线 · '+(a.open.includes(n)?'仍有飞线':'未报飞线'):(mod.value?mods[mod.value]+'　按交付文件标示走线归属，固定件可单独选择。':'125 个器件 · 108 个有焊盘网络 · 100 × 60 mm · 保存后重开复查');
+ by('opens').replaceChildren();by('opens').append(a.open.length?'未接网络　':'本轮原生复查未报飞线。');
+ a.open.forEach(k=>{let b=document.createElement('button');b.textContent=k;b.classList.toggle('active',n===k);b.onclick=()=>{net.value=n===k?'':k;mod.value='';by('rats').checked=true;redraw()};by('opens').append(b)});
+}
+zone.onchange=()=>view(regions[zone.value].slice());mod.onchange=()=>{net.value='';redraw()};net.onchange=()=>{mod.value='';redraw()};
+layer.onchange=redraw;by('pour').onchange=()=>{if(by('pour').checked&&layer.value==='0')layer.value='1';redraw()};for(let id of ['refs','rats','drc'])by(id).onchange=redraw;
+by('first').onclick=()=>{idx=0;redraw()};by('last').onclick=()=>{idx=1;redraw()};
+by('in').onclick=()=>zoom(.67);by('out').onclick=()=>zoom(1.5);by('reset').onclick=()=>{for(let e of [net,mod,layer,zone])e.selectedIndex=0;for(let e of document.querySelectorAll('input'))e.checked=e.id!='pour';zone.onchange();redraw()};redraw()
+</script></html>

@@ -1,0 +1,40 @@
+{
+  "format": "claw5.electrical/v1",
+  "units": "mm",
+  "ground": "GND",
+  "source": "GigaDevice AN076 Rev1.3 section 3.2, GD32F103Rx LQFP64 pin definitions. Distances are trial settings, not vendor limits.",
+  "rules": [
+    {
+      "id": "LXTAL",
+      "type": "passive_crystal",
+      "anchor": "U17",
+      "pins": ["3", "4"],
+      "nets": ["M_LX1", "M_LX2"],
+      "crystal": "X1",
+      "loads": ["C36", "C37"],
+      "feedback": null,
+      "layer": "top",
+      "max_signal_vias": 0,
+      "exclude_other_nets": ["top", "bottom"],
+      "guard": "ground_u",
+      "margin": 0.65,
+      "buffer": 1.0
+    },
+    {
+      "id": "HXTAL",
+      "type": "passive_crystal",
+      "anchor": "U17",
+      "pins": ["5", "6"],
+      "nets": ["M_HX1", "M_HX2"],
+      "crystal": "U12",
+      "loads": ["C33", "C34"],
+      "feedback": "R27",
+      "layer": "top",
+      "max_signal_vias": 0,
+      "exclude_other_nets": ["top", "bottom"],
+      "guard": "ground_u",
+      "margin": 0.65,
+      "buffer": 1.0
+    }
+  ]
+}

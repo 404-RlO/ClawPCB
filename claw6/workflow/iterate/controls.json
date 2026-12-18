@@ -1,0 +1,153 @@
+{
+  "controlsOnly": true,
+  "release": false,
+  "version": "claw6-iterate-v1",
+  "tools": {
+    "node": "v18.18.0",
+    "runtime": "1.6.3 2.2.0 12.0.0",
+    "kicad": "10.0.8",
+    "cli": "852a4dea194f72a2293a7f8ea000c386074939efe61d8dcd2c25bfb32bf228d9",
+    "kpy": "3d4273ea26278fd4c35ae20ed64929bbe4dbd646e80ad789f73cecfbf9aaac31",
+    "python": "0ea8580f82337a80537fcb0d4aee36dfcac4ef27e2717598aa998309cb6fcfcc"
+  },
+  "tests": {
+    "jreplay/J04/R0": {
+      "record": "478db30a3133ee36efa4cf48f81fe96bc8154f87d8f4471ca188d43ece434c3f",
+      "board": "8f9e0ffb7c21ecbfef75ebdfb8b25fa6936cae30775bae135a11cdcca5179605",
+      "pass": true,
+      "opens": 0,
+      "errors": 0,
+      "warnings": 21,
+      "silk": 8,
+      "cam": {
+        "probes": 22,
+        "drills": 9,
+        "opens": 0,
+        "shorts": 0,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "localtest/K07/R0": {
+      "record": "42b984a48739fcded1f11cd7a3bdfeeab31793170b605c625e76e997506f0e19",
+      "board": "e48767df8cbc3c2ba96c38c63995e7ec07274a2527e628dec0b600c7f16b77b9",
+      "pass": false,
+      "opens": 29,
+      "errors": 0,
+      "warnings": 8,
+      "silk": 0,
+      "cam": {
+        "probes": 64,
+        "drills": 48,
+        "opens": 15,
+        "shorts": 2,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "localtest/K07/R1": {
+      "record": "0e0497ad42a7d088fc5912b0c2685f97bfedf323200a85ad1d9080be9e043a81",
+      "board": "49b833e16a2dfe81f5973644e4bc9b462f014a550e8960c472b4261af10bb055",
+      "pass": false,
+      "opens": 29,
+      "errors": 13,
+      "warnings": 8,
+      "silk": 0,
+      "cam": {
+        "probes": 64,
+        "drills": 49,
+        "opens": 15,
+        "shorts": 3,
+        "missing": 0
+      },
+      "changed": [
+        "test"
+      ]
+    },
+    "stack/K14/R0": {
+      "record": "c4445400bb90a75b5842da825e107347c9b55b76ab29e45f2cd9a461b6e83d1e",
+      "board": "67d9f178d8a61c708ac5a901f5eed47a6807f249fbec10030898fc719996425f",
+      "pass": false,
+      "opens": 106,
+      "errors": 0,
+      "warnings": 44,
+      "silk": 0,
+      "cam": {
+        "probes": 215,
+        "drills": 51,
+        "opens": 54,
+        "shorts": 0,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "dsample/D03/R0": {
+      "record": "a0c6539fd9b71534914ee82afc03262de4dfe33fcd884b49087649def59ff429",
+      "board": "9d07fd5310fd0d48ce157b45147e0f2444cac3bc3c39591b364dec55d03ff55f",
+      "pass": false,
+      "opens": 16,
+      "errors": 1,
+      "warnings": 17,
+      "silk": 1,
+      "cam": {
+        "probes": 30,
+        "drills": 7,
+        "opens": 9,
+        "shorts": 0,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "inkreplay/K07/R0": {
+      "record": "280079884d8d02651eaf110739011e2ea667eac9072940e6048d7a6cc6b498e1",
+      "board": "c2cb8ce9756aef5e41e5354076be7d023c80e48ecadbc928950179d8634399df",
+      "pass": false,
+      "opens": 0,
+      "errors": 0,
+      "warnings": 22,
+      "silk": 22,
+      "cam": {
+        "probes": 64,
+        "drills": 52,
+        "opens": 0,
+        "shorts": 2,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "inkreplay/K07/R1": {
+      "record": "87c365c79f0b5d510a303eed09456e3331a2cb1a9524b17837e05f12359989a8",
+      "board": "48626d89b78302d3ccc37a9f7a9a0413a6251b563553281d86afd72d2a6eaee9",
+      "pass": false,
+      "opens": 0,
+      "errors": 0,
+      "warnings": 1,
+      "silk": 1,
+      "cam": {
+        "probes": 64,
+        "drills": 52,
+        "opens": 0,
+        "shorts": 2,
+        "missing": 0
+      },
+      "changed": null
+    },
+    "inkreplay/K07/R2": {
+      "record": "b080a5c2415b00bf26b5211b3cf805771de9af9580aa84d8e18b8ec2a8dbb172",
+      "board": "337e1dca6b5fa5848d8c08bf61a3bfb6fff057fe66c271abfdf604ba032a056a",
+      "pass": false,
+      "opens": 0,
+      "errors": 0,
+      "warnings": 0,
+      "silk": 0,
+      "cam": {
+        "probes": 64,
+        "drills": 52,
+        "opens": 0,
+        "shorts": 2,
+        "missing": 0
+      },
+      "changed": null
+    }
+  }
+}

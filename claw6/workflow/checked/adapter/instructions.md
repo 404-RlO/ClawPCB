@@ -1,0 +1,3 @@
+先看本区 before 图。通用提示中的角度相对本题局部坐标。先执行 node ../../adapter/check.cjs 角色 check，查看本区生成的 after 图，交稿执行 node ../../adapter/check.cjs 角色 seal。命令只读取本区模块、原生封装轮廓、锁定件和已封存的公共干线 public.json 和公共锚点，警告详情会保留在 receipts/history 的本区版本，检查真实庭院、走线、交界和信号端点。只使用原生 GND 铺铜的地网保留到整板复验。线路请显式命中焊盘中心，镀通孔可以直接换层，允许穿越同网焊盘。完整庭院必须在本区内。几何净距、去耦中心距离和贴片禁布要求按计划与 input/task.json 执行。可以看本区问题后自行修改再查，不允许读取其他模块。缺失庭院需报告，不能当作合格。确实无法消除错误时执行 node ../../adapter/check.cjs 角色 record-failure 保留失败，不能删除或覆盖回执。提交后禁止再改。
+
+本区 check 和 seal 都会按原板配置运行 KiCad DRC，临时工程只含自己与已封存的公共干线 public.json 和公共锚点，缺失其他模块造成的未连接数留待首次整板复核。检查器同时单独检查所分配网络的端点。没有 GND 铜区时必须显式连接地线。不要编辑回执。input/task.json 中 permanent 列出固定安装孔，缺原生庭院时仅按实际孔位检查并报告。子模块只能在公共干线封存后开工，按本区要求执行 node ../../adapter/view.cjs 角色 before。
