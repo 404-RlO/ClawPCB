@@ -2,6 +2,10 @@
 
 由主设计 Agent 读取板框、网络、原理图与约束，规划布局、确定公共通道并组织布线。程序负责量测、渲染、转录既定几何和验收。[查看工程图集](../docs/pcb-gallery.md) · [返回首页](../README.md)
 
+## 用自己的工程画板
+
+[下载 Designer v1 独立包](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)，解压到单独的工作区，按[安装说明](editions/Designer/README.md)检查环境。准备同名的 KiCad 工程、原理图和未布线 PCB，再将工程路径及机械、电气要求交给 Codex。该版本已用合成空板验证导入、渲染和 CAM 工具。实际设计仍需独立审查。
+
 ## 入口
 
 - [完整 PCB 工作流程](FULLPCB.md) 和 [局部看图](workflow/vision/README.md)

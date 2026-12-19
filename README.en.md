@@ -8,6 +8,10 @@
 
 [Claw6 workflow](claw6/START.md) · [Board gallery](docs/pcb-gallery.en.md) · [Experiments](experiments/README.md) · [Dataset](datasets/README.md)
 
+**[Download Claw6 Designer v1 (ZIP)](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)** · [Setup and source (Chinese)](claw6/editions/Designer/README.md)
+
+Design two- or four-layer boards with Codex and KiCad 10 on Windows. Start with a schematic and an unrouted project with the footprints, nets and board outline in place. The standalone kit works on one project at a time, without a benchmark dataset or cross-project learning.
+
 [![Claw6 routing on the LQ14F-B10 R5. Teal shows the top layer, blue the bottom layer, and gold the pads and vias. Open the board gallery.](docs/assets/b10-routing.png)](docs/pcb-gallery.en.md)
 
 <p align="center"><sub>Claw6 · LQ14F-B10 R5 &nbsp;|&nbsp; 100 × 60 mm &nbsp;|&nbsp; 2 layers &nbsp;|&nbsp; 125 components &nbsp;|&nbsp; 108 nets &nbsp;|&nbsp; Copper pours hidden</sub></p>
