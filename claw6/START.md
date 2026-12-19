@@ -6,6 +6,24 @@
 
 [下载 Designer v1 独立包](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)，解压到单独的工作区，按[安装说明](editions/Designer/README.md)检查环境。准备同名的 KiCad 工程、原理图和未布线 PCB，再将工程路径及机械、电气要求交给 Codex。该版本已用合成空板验证导入、渲染和 CAM 工具。实际设计仍需独立审查。
 
+<a id="designer-rc1"></a>
+### Designer 1.1 候选版（1.1.0-rc.1）
+
+[下载候选包](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.1.0-rc.1.zip) · [安装说明和源码](editions/v1.1.0-rc.1/Designer/README.md) · [离线测试](editions/v1.1.0-rc.1/test_designer.py)
+
+请在新目录中解压，打开其中的 Designer 文件夹。已有 v1 交付记录请继续用 v1 复核。原理图图片的实际文件名见工作目录的 `source.json` 中的 `pages`，看图时用该清单里的名称替换示例。
+
+- **看图记录**　工具按顺序核对图片和回执。终审记录必须包括原理图的每一页，以及板子的正反两面。只有双面标签、缺少其中一面图像的记录不能通过。
+- **制造文件检查**　核对 CAM 和地网记录是否属于当前 PCB。检查结果区分缺测、测量错误与实际断短路。连接通过后仍需独立复核丝印、装配和机械约束。
+
+可在仓库根目录用 Python 3.11 或更高版本复核 ZIP、源码和合成记录，无需安装 KiCad。此测试不会启动设计。完整的导入和制造文件检查仍需按安装说明配置本机工具，合成测试不能证明实板可投产。
+
+~~~sh
+python -B claw6/editions/v1.1.0-rc.1/test_designer.py
+~~~
+
+候选包 SHA-256 为 `46c7fb825e151df1644b7dce840c3486bc478edb452c4ad4938e86b90e8093a1`。
+
 ## 入口
 
 - [完整 PCB 工作流程](FULLPCB.md) 和 [局部看图](workflow/vision/README.md)

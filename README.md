@@ -10,7 +10,11 @@
 
 **[下载 Claw6 Designer v1（ZIP）](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)**　·　[安装说明与源码](claw6/editions/Designer/README.md)
 
+**[试用 Designer 1.1 RC1（ZIP）](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.1.0-rc.1.zip)**　·　[候选版源码](claw6/editions/v1.1.0-rc.1/Designer/README.md)　·　[更新说明与核验](claw6/START.md#designer-rc1)
+
 在 Windows 上用 Codex 和 KiCad 10 设计双层或四层板。请准备原理图和已同步封装、网络与板框的未布线工程。独立包只处理当前工程，无需题库，也不会跨项目学习。
+
+1.1 候选版会拒绝在图片提供前写入的看图回执，并核对终审记录是否覆盖板子正反两面。请用新工作目录试用，已有 v1 工程可以继续使用原版。
 
 [![Claw6 设计的 LQ14F-B10 双层板 R5。青色为顶层，蓝色为底层，金色为焊盘与过孔。点击查看工程图集。](docs/assets/b10-routing.png)](docs/pcb-gallery.md)
 
