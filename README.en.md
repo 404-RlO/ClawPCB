@@ -72,4 +72,4 @@ On B10, the [Claw5 autorouter](claw5/README.md) passed **28/28** checks with fix
 ## Contributors
 
 - **[404-RlO](https://github.com/404-RlO)** leads project design, plans experiments and maintains ClawPCB.
-- **GPT (OpenAI Codex)** contributes as an AI assistant to workflow development, PCB placement and routing, independent reviews and documentation.
+- **GPT ([OpenAI Codex](https://github.com/codex))** contributes as an AI assistant to workflow development, PCB placement and routing, independent reviews and documentation.

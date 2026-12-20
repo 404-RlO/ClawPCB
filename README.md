@@ -72,4 +72,4 @@ python -B claw6/workflow/vision/test_dispatch.py
 ## 贡献者
 
 - **[404-RlO](https://github.com/404-RlO)** 负责项目设计、实验规划和维护。
-- **GPT（OpenAI Codex）** 作为 AI 贡献者，参与工作流开发、PCB 布局布线、独立审查和文档编写。
+- **GPT（[OpenAI Codex](https://github.com/codex)）** 作为 AI 贡献者，参与工作流开发、PCB 布局布线、独立审查和文档编写。
