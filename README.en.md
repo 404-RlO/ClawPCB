@@ -68,3 +68,8 @@ python -B claw6/workflow/vision/test_dispatch.py
 ## Baseline · Claw5
 
 On B10, the [Claw5 autorouter](claw5/README.md) passed **28/28** checks with fixed placement and **15/28** after automatic placement. Claw6 R5 passed **28/28** with shorter traces but more bends than the fixed-placement baseline. Starting conditions and iteration counts varied, so this comparison is specific to B10. [Compare all four submissions](experiments/b10.csv)
+
+## Contributors
+
+- **[404-RlO](https://github.com/404-RlO)** leads project design, plans experiments and maintains ClawPCB.
+- **GPT (OpenAI Codex)** contributes as an AI assistant to workflow development, PCB placement and routing, independent reviews and documentation.

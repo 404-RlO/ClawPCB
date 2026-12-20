@@ -68,3 +68,8 @@ python -B claw6/workflow/vision/test_dispatch.py
 ## 对照实验 · Claw5
 
 同一块 B10 上，[Claw5 自动布线](claw5/README.md)在固定摆位时通过 **28/28** 项检查，自动重摆后通过 **15/28** 项。Claw6 R5 通过 **28/28** 项，走线更短，但转折比固定摆位组更多。各次实验的起点与迭代次数不同，结果只代表这块板。[查看同一套规则下的四次提交](experiments/b10.csv)
+
+## 贡献者
+
+- **[404-RlO](https://github.com/404-RlO)** 负责项目设计、实验规划和维护。
+- **GPT（OpenAI Codex）** 作为 AI 贡献者，参与工作流开发、PCB 布局布线、独立审查和文档编写。
