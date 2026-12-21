@@ -22,7 +22,14 @@
 python -B claw6/editions/v1.1.0-rc.1/test_designer.py
 ~~~
 
-候选包 SHA-256 为 `46c7fb825e151df1644b7dce840c3486bc478edb452c4ad4938e86b90e8093a1`。
+### 下载校验
+
+两个下载包已补充 MITNC-1.0 许可证、说明和包元数据。程序文件与[此前版本](https://github.com/404-RlO/ClawPCB/tree/08fa4ced99d6056d5737a6371f32a3f4eee92eab/claw6/editions)一致。
+
+| 下载包 | SHA-256 |
+| --- | --- |
+| Designer v1 | `ce0d478e82ca3ef0468313b2d7e81d0adce13ed2c5baa60b59a38337c64a0d58` |
+| Designer 1.1 RC1 | `f98c88858b411c740a098e7ed6ac48acb2b0e00e64a3c83833d81f03d1d3d86e` |
 
 ## 入口
 

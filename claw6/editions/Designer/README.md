@@ -42,3 +42,7 @@ Set-Location C:\PCB\work01
 ~~~
 
 上述命令之间需要完成相应设计和实看，R0 为示例版本。每个工作目录独立，工具不会启动模型或自动修改设计。
+
+## 许可证
+
+Claw6 Designer 原创内容采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 自定义源码可用许可证。第 2 条排除 Anthropic 及其他指定主体。第三方依赖保留各自的许可证。

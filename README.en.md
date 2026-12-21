@@ -73,3 +73,9 @@ On B10, the [Claw5 autorouter](claw5/README.md) passed **28/28** checks with fix
 
 - **[404-RlO](https://github.com/404-RlO)** leads project design, plans experiments and maintains ClawPCB.
 - **GPT ([OpenAI Codex](https://github.com/codex))** contributes as an AI assistant to workflow development, PCB placement and routing, independent reviews and documentation.
+
+## License
+
+ClawPCB code, documentation and experimental material authored by 404-RlO are available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). This custom source-available license permits modification, redistribution and commercial use, subject to its terms. It excludes Anthropic and the other parties defined in Section 2. Redistributions must retain the copyright notice, permission notice and Section 2 restrictions.
+
+Upstream Claw5 code remains under its [original MIT license](claw5/LICENSE). Materials listed in [Claw5’s third-party notices](claw5/NOTICE) and other third-party content retain their respective terms.

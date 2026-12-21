@@ -11,7 +11,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "Designer"
 ZIP = HERE.parent / f"Claw6-Designer-{HERE.name}.zip"
-SHA256 = "46c7fb825e151df1644b7dce840c3486bc478edb452c4ad4938e86b90e8093a1"
+SHA256 = "f98c88858b411c740a098e7ed6ac48acb2b0e00e64a3c83833d81f03d1d3d86e"
 
 sys.path.insert(0, str(SOURCE))
 try:
@@ -25,8 +25,9 @@ class DesignerRelease(unittest.TestCase):
     def test_download_matches_source(self):
         self.assertEqual(hashlib.sha256(ZIP.read_bytes()).hexdigest(), SHA256)
         with zipfile.ZipFile(ZIP) as archive:
-            self.assertEqual(len(archive.namelist()), 23)
-            self.assertEqual(len(set(archive.namelist())), 23)
+            self.assertEqual(len(archive.namelist()), 24)
+            self.assertEqual(len(set(archive.namelist())), 24)
+            self.assertEqual(archive.read("Designer/LICENSE").decode("utf-8"), (HERE.parents[2] / "LICENSE").read_text(encoding="utf-8"))
             for entry in archive.namelist():
                 self.assertEqual(entry, "Designer/" + Path(entry).name)
                 self.assertEqual(archive.read(entry), (HERE / entry).read_bytes())

@@ -73,3 +73,9 @@ python -B claw6/workflow/vision/test_dispatch.py
 
 - **[404-RlO](https://github.com/404-RlO)** 负责项目设计、实验规划和维护。
 - **GPT（[OpenAI Codex](https://github.com/codex)）** 作为 AI 贡献者，参与工作流开发、PCB 布局布线、独立审查和文档编写。
+
+## 许可证
+
+ClawPCB 中由 404-RlO 创作的代码、文档和实验材料采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。这份自定义源码可用许可证允许修改、再分发和商用，但排除 Anthropic 及条款列明的其他主体。再分发时须保留版权声明、授权声明和第 2 条限制。
+
+Claw5 的上游代码仍适用[原 MIT 许可证](claw5/LICENSE)。[第三方声明](claw5/NOTICE)列出的材料及其他第三方内容保留各自的许可条款。
