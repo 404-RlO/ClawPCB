@@ -6,6 +6,8 @@
 
 **让 AI 读懂原理图，决定元件放在哪里、每条线怎么走，再由独立的 Agent 审查整板。**
 
+[#嘉立创EDA AI生态热身赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
+
 [Claw6 设计流程](claw6/START.md)　·　[工程图集](docs/pcb-gallery.md)　·　[实验结果](experiments/README.md)　·　[数据集](datasets/README.md)
 
 **[下载 Claw6 Designer v1（ZIP）](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)**　·　[安装说明与源码](claw6/editions/Designer/README.md)

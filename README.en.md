@@ -6,6 +6,8 @@
 
 **AI agents read the schematic, place components and route the board. An independent reviewer then checks the entire design.**
 
+[#嘉立创EDA AI生态热身赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
+
 [Claw6 workflow](claw6/START.md) · [Board gallery](docs/pcb-gallery.en.md) · [Experiments](experiments/README.md) · [Dataset](datasets/README.md)
 
 **[Download Claw6 Designer v1 (ZIP)](https://github.com/404-RlO/ClawPCB/raw/refs/heads/main/claw6/editions/Claw6-Designer-v1.zip)** · [Setup and source (Chinese)](claw6/editions/Designer/README.md)
